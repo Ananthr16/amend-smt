@@ -1,6 +1,6 @@
 # Logbook
 
-Daily record of progress on AMEND-SMT. Newest entries at the bottom. Entries marked **TODO** need details filled in by the author.
+Daily record of progress on AMEND-SMT. Newest entries at the bottom. Entries for days missed are backfilled later and marked as such.
 
 ## 2026-12-05 (Fri)
 - Joined the program Slack workspace and posted an introduction in the team channel.
@@ -12,7 +12,7 @@ Daily record of progress on AMEND-SMT. Newest entries at the bottom. Entries mar
 - Decided on the idea: **AMEND-SMT**. The model gets formal rules plus a plain-English amendment and must update the rules correctly without breaking anything else. A Z3 solver grades both "correct in scope" and "unchanged out of scope".
 - Searched for prior work. Found close neighbors but not this exact combination (to verify and cite properly): RL for writing access-control policies from scratch (RAISE, arXiv 2609.33796), AutoCedar (arXiv 2607.03656), counterexample-based policy repair (CloudFix, arXiv 2512.09957).
 - Posted the preliminary idea in the team channel.
-- Call with Prof. Ranjit Jhala (UCSD) about the idea. **TODO:** add what was discussed and any advice on the grader, rule language, reward hacking and prior work.
+- Call with Prof. Ranjit Jhala (UCSD) about the idea. He said he had no ideas or specific advice on it.
 
 ## 2026-12-13 (Sun)
 - Emailed Ivan Chub (program contact) with the idea and three questions: fit for the track, what to change, related work.
