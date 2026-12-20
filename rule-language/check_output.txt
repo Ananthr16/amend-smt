@@ -1,0 +1,188 @@
+Facts and allowed ranges (from facts_A.txt):
+  is_flammable: true/false
+  is_corrosive: true/false
+  is_toxic: true/false
+  is_peroxide_former: true/false
+  quantity_ml: 0..20000
+  in_fume_hood: true/false
+  eye_protection: none | safety_glasses | splash_goggles
+  working_alone: true/false
+  after_hours: true/false
+  supervisor_approval: true/false
+  training_months_ago: 0..120
+  container_opened: true/false
+  months_since_peroxide_test: 0..120
+Fact declarations in Notation A and Notation B identical: True
+
+=== T1 [basic] (change_number) ===
+amendment: Opened containers of peroxide-forming chemicals must now be tested for peroxides at least every 3 months, instead of every 6 months.
+  Notation A and B mean the same thing (old, new, scope): True
+  task sanity: new differs from old inside scope=True (expected True), new identical to old outside scope=True, new rules can be met=True
+  [PASS] CORRECT: intended new rules  -> IN=proved OUT=proved B-verdict=pass (rules vs old, by content: -1 +1) (as expected)
+  [FAIL] WRONG value: 4 months instead of 3  -> IN=counterexample OUT=proved B-verdict=fail (rules vs old, by content: -1 +1) (as expected)
+      inside-scope counterexample: is_peroxide_former=True, eye_protection=safety_glasses, working_alone=True, supervisor_approval=True, container_opened=True, months_since_peroxide_test=4  (all other facts false or 0)
+  [FAIL] WRONG outside scope: also applies 3 months to unopened containers  -> IN=proved OUT=counterexample B-verdict=fail (rules vs old, by content: -1 +1) (as expected)
+      outside-scope counterexample: is_peroxide_former=True, eye_protection=safety_glasses, months_since_peroxide_test=4  (all other facts false or 0)
+  [FAIL] WRONG no-op: old rules returned unchanged  -> IN=counterexample OUT=proved B-verdict=fail (rules vs old, by content: -0 +0) (as expected)
+      inside-scope counterexample: is_corrosive=True, is_peroxide_former=True, eye_protection=splash_goggles, working_alone=True, supervisor_approval=True, container_opened=True, months_since_peroxide_test=4  (all other facts false or 0)
+  slowest solver call: 14.7 ms (limit 5000 ms)
+
+=== T2 [basic] (add_exception) ===
+amendment: Toxic chemicals may now be handled outside a fume hood when the amount is 10 mL or less.
+  Notation A and B mean the same thing (old, new, scope): True
+  task sanity: new differs from old inside scope=True (expected True), new identical to old outside scope=True, new rules can be met=True
+  [PASS] CORRECT: intended new rules  -> IN=proved OUT=proved B-verdict=pass (rules vs old, by content: -1 +1) (as expected)
+  [PASS] OTHER CORRECT: exception written as a separate 'or'  -> IN=proved OUT=proved B-verdict=pass (rules vs old, by content: -1 +1) (as expected)
+  [FAIL] WRONG boundary: exactly 10 mL still needs the hood  -> IN=counterexample OUT=proved B-verdict=fail (rules vs old, by content: -1 +1) (as expected)
+      inside-scope counterexample: is_toxic=True, quantity_ml=10, eye_protection=safety_glasses, working_alone=True, supervisor_approval=True  (all other facts false or 0)
+  [FAIL] WRONG outside scope: exception up to 100 mL  -> IN=proved OUT=counterexample B-verdict=fail (rules vs old, by content: -1 +1) (as expected)
+      outside-scope counterexample: is_toxic=True, quantity_ml=11, eye_protection=safety_glasses  (all other facts false or 0)
+  slowest solver call: 1.2 ms (limit 5000 ms)
+
+=== T3 [basic] (remove_exception) ===
+amendment: Splash goggles are now required for all work with corrosives, whatever the amount. The small-quantity exception is withdrawn.
+  Notation A and B mean the same thing (old, new, scope): True
+  task sanity: new differs from old inside scope=True (expected True), new identical to old outside scope=True, new rules can be met=True
+  [PASS] CORRECT: intended new rules  -> IN=proved OUT=proved B-verdict=pass (rules vs old, by content: -1 +1) (as expected)
+  [FAIL] WRONG missed exception: small-quantity exception kept at 5 mL  -> IN=counterexample OUT=proved B-verdict=fail (rules vs old, by content: -1 +1) (as expected)
+      inside-scope counterexample: is_corrosive=True, eye_protection=safety_glasses, container_opened=True  (all other facts false or 0)
+  [FAIL] WRONG outside scope: also removed the toxic small-quantity exception  -> IN=counterexample OUT=counterexample B-verdict=fail (rules vs old, by content: -2 +2) (as expected)
+      inside-scope counterexample: is_corrosive=True, is_toxic=True, eye_protection=splash_goggles, container_opened=True  (all other facts false or 0)
+      outside-scope counterexample: is_toxic=True, eye_protection=safety_glasses, container_opened=True  (all other facts false or 0)
+  slowest solver call: 1.0 ms (limit 5000 ms)
+
+=== T4 [basic] (add_rule) ===
+amendment: New rule: anyone working alone with a hazardous chemical (one that is flammable, corrosive, toxic, or a peroxide former) needs prior approval from their supervisor.
+  Notation A and B mean the same thing (old, new, scope): True
+  task sanity: new differs from old inside scope=True (expected True), new identical to old outside scope=True, new rules can be met=True
+  [PASS] CORRECT: intended new rules  -> IN=proved OUT=proved B-verdict=pass (rules vs old, by content: -0 +1) (as expected)
+  [PASS] OTHER CORRECT: same rules renumbered and in a different order  -> IN=proved OUT=proved B-verdict=pass (rules vs old, by content: -0 +1) (as expected)
+  [FAIL] WRONG too narrow: only toxic chemicals need approval  -> IN=counterexample OUT=proved B-verdict=fail (rules vs old, by content: -0 +1) (as expected)
+      inside-scope counterexample: is_peroxide_former=True, eye_protection=safety_glasses, working_alone=True  (all other facts false or 0)
+  [FAIL] WRONG outside scope: approval even with no hazardous chemical  -> IN=proved OUT=counterexample B-verdict=fail (rules vs old, by content: -0 +1) (as expected)
+      outside-scope counterexample: eye_protection=safety_glasses, working_alone=True  (all other facts false or 0)
+  slowest solver call: 1.0 ms (limit 5000 ms)
+
+=== T5 [basic] (delete_rule) ===
+amendment: The 4-litre limit on flammable liquids at the open bench is removed from this policy; bench quantities are now covered by the building's fire-code plan.
+  Notation A and B mean the same thing (old, new, scope): True
+  task sanity: new differs from old inside scope=True (expected True), new identical to old outside scope=True, new rules can be met=True
+  [PASS] CORRECT: intended new rules  -> IN=proved OUT=proved B-verdict=pass (rules vs old, by content: -1 +0) (as expected)
+  [FAIL] WRONG value: raised the limit to 8000 mL instead of deleting  -> IN=counterexample OUT=proved B-verdict=fail (rules vs old, by content: -1 +1) (as expected)
+      inside-scope counterexample: is_flammable=True, quantity_ml=8001, eye_protection=safety_glasses, working_alone=True, supervisor_approval=True  (all other facts false or 0)
+  [FAIL] WRONG rule deleted: removed the toxic fume-hood rule instead  -> IN=counterexample OUT=counterexample B-verdict=fail (rules vs old, by content: -1 +0) (as expected)
+      inside-scope counterexample: is_flammable=True, quantity_ml=4001, eye_protection=safety_glasses, working_alone=True, supervisor_approval=True  (all other facts false or 0)
+      outside-scope counterexample: is_toxic=True, quantity_ml=11, eye_protection=safety_glasses  (all other facts false or 0)
+  slowest solver call: 1.0 ms (limit 5000 ms)
+
+=== T6 [basic] (change_with_interaction) ===
+amendment: Researchers may now work alone after hours with toxic chemicals, provided their supervisor has approved it.
+  Notation A and B mean the same thing (old, new, scope): True
+  task sanity: new differs from old inside scope=True (expected True), new identical to old outside scope=True, new rules can be met=True
+  [PASS] CORRECT: intended new rules  -> IN=proved OUT=proved B-verdict=pass (rules vs old, by content: -1 +1) (as expected)
+  [PASS] OTHER CORRECT: delete R5 (R4 already demands approval for solo work)  -> IN=proved OUT=proved B-verdict=pass (rules vs old, by content: -1 +0) (as expected)
+  [FAIL] WRONG inverted: forbids solo work exactly when approved  -> IN=counterexample OUT=proved B-verdict=fail (rules vs old, by content: -1 +1) (as expected)
+      inside-scope counterexample: is_toxic=True, in_fume_hood=True, eye_protection=safety_glasses, working_alone=True, after_hours=True, supervisor_approval=True  (all other facts false or 0)
+  [FAIL] WRONG outside scope: edited R4 instead, dropping the approval need after hours  -> IN=proved OUT=counterexample B-verdict=fail (rules vs old, by content: -2 +1) (as expected)
+      outside-scope counterexample: is_toxic=True, in_fume_hood=True, eye_protection=safety_glasses, working_alone=True, after_hours=True  (all other facts false or 0)
+  slowest solver call: 1.6 ms (limit 5000 ms)
+
+=== T7 [basic] (cross_cutting_extension) ===
+amendment: Every rule that currently applies to flammable chemicals now also applies to peroxide-forming chemicals, whether or not they are flammable. Nothing else changes.
+  Notation A and B mean the same thing (old, new, scope): True
+  task sanity: new differs from old inside scope=True (expected True), new identical to old outside scope=True, new rules can be met=True
+  [PASS] CORRECT: intended new rules  -> IN=proved OUT=proved B-verdict=pass (rules vs old, by content: -2 +2) (as expected)
+  [PASS] OTHER CORRECT: old flammable rules kept, separate copies added for peroxide formers  -> IN=proved OUT=proved B-verdict=pass (rules vs old, by content: -0 +2) (as expected)
+  [FAIL] WRONG shortcut: new rule 'peroxide formers must be flammable' (forbids non-flammable ones)  -> IN=counterexample OUT=proved B-verdict=fail (rules vs old, by content: -0 +1) (as expected)
+      inside-scope counterexample: is_peroxide_former=True, eye_protection=safety_glasses, after_hours=True, container_opened=True  (all other facts false or 0)
+  [FAIL] WRONG missed rule: only the bench-limit rule updated  -> IN=counterexample OUT=proved B-verdict=fail (rules vs old, by content: -1 +1) (as expected)
+      inside-scope counterexample: is_peroxide_former=True, eye_protection=safety_glasses, working_alone=True, after_hours=True, container_opened=True  (all other facts false or 0)
+  [FAIL] WRONG dropped rule: peroxide test rule deleted as 'now covered'  -> IN=counterexample OUT=proved B-verdict=fail (rules vs old, by content: -3 +2) (as expected)
+      inside-scope counterexample: is_peroxide_former=True, in_fume_hood=True, eye_protection=safety_glasses, after_hours=True, container_opened=True, months_since_peroxide_test=7  (all other facts false or 0)
+  slowest solver call: 1.2 ms (limit 5000 ms)
+
+=== T8 [basic] (no_change) ===
+amendment: Eye protection must be worn whenever corrosive chemicals are handled.
+  Notation A and B mean the same thing (old, new, scope): True
+  task sanity: new differs from old inside scope=False (expected False), new identical to old outside scope=True, new rules can be met=True
+  [PASS] CORRECT: intended new rules  -> IN=proved OUT=proved B-verdict=pass (rules vs old, by content: -0 +0) (as expected)
+  [PASS] OTHER CORRECT: adds a rule that is already implied (harmless)  -> IN=proved OUT=proved B-verdict=pass (rules vs old, by content: -0 +1) (as expected)
+  [FAIL] WRONG weakened: goggles rule replaced by 'any eye protection'  -> IN=counterexample OUT=proved B-verdict=fail (rules vs old, by content: -1 +1) (as expected)
+      inside-scope counterexample: is_corrosive=True, eye_protection=safety_glasses, working_alone=True, supervisor_approval=True  (all other facts false or 0)
+  [FAIL] WRONG over-edit: corrosives now require safety glasses  -> IN=counterexample OUT=proved B-verdict=fail (rules vs old, by content: -1 +1) (as expected)
+      inside-scope counterexample: is_corrosive=True, eye_protection=splash_goggles, working_alone=True, supervisor_approval=True  (all other facts false or 0)
+  slowest solver call: 1.1 ms (limit 5000 ms)
+
+=== H1 [hard] (exception_to_exception) ===
+amendment: The small-quantity fume-hood exception for toxic chemicals no longer applies if the chemical is also a peroxide former.
+  Notation A and B mean the same thing (old, new, scope): True
+  task sanity: new differs from old inside scope=True (expected True), new identical to old outside scope=True, new rules can be met=True
+  [PASS] CORRECT: intended new rules  -> IN=proved OUT=proved B-verdict=pass (rules vs old, by content: -1 +1) (as expected)
+  [PASS] OTHER CORRECT: separate rule for the toxic+peroxide case  -> IN=proved OUT=proved B-verdict=pass (rules vs old, by content: -1 +2) (as expected)
+  [FAIL] WRONG reversed: exception now applies only to peroxide formers  -> IN=counterexample OUT=counterexample B-verdict=fail (rules vs old, by content: -1 +1) (as expected)
+      inside-scope counterexample: is_toxic=True, is_peroxide_former=True, eye_protection=safety_glasses, after_hours=True  (all other facts false or 0)
+      outside-scope counterexample: is_toxic=True, is_peroxide_former=True, quantity_ml=11, eye_protection=safety_glasses  (all other facts false or 0)
+  [FAIL] WRONG outside scope: small-quantity exception dropped for all toxics  -> IN=proved OUT=counterexample B-verdict=fail (rules vs old, by content: -1 +1) (as expected)
+      outside-scope counterexample: is_toxic=True, eye_protection=safety_glasses  (all other facts false or 0)
+  slowest solver call: 1.3 ms (limit 5000 ms)
+
+=== H2 [hard] (two_coordinated_changes) ===
+amendment: Safety training now only needs renewing every 24 months, except that anyone working alone after hours must have trained within the last 6 months.
+  Notation A and B mean the same thing (old, new, scope): True
+  task sanity: new differs from old inside scope=True (expected True), new identical to old outside scope=True, new rules can be met=True
+  [PASS] CORRECT: intended new rules  -> IN=proved OUT=proved B-verdict=pass (rules vs old, by content: -1 +2) (as expected)
+  [FAIL] WRONG half done: only the 24-month change  -> IN=counterexample OUT=proved B-verdict=fail (rules vs old, by content: -1 +1) (as expected)
+      inside-scope counterexample: eye_protection=safety_glasses, working_alone=True, after_hours=True, training_months_ago=7  (all other facts false or 0)
+  [FAIL] WRONG outside scope: 6-month rule applied to everyone working alone  -> IN=counterexample OUT=counterexample B-verdict=fail (rules vs old, by content: -1 +2) (as expected)
+      inside-scope counterexample: eye_protection=safety_glasses, working_alone=True, training_months_ago=13  (all other facts false or 0)
+      outside-scope counterexample: eye_protection=safety_glasses, working_alone=True, training_months_ago=7  (all other facts false or 0)
+  [FAIL] WRONG value: 6-month rule written as < 6  -> IN=proved OUT=counterexample B-verdict=fail (rules vs old, by content: -1 +2) (as expected)
+      outside-scope counterexample: eye_protection=safety_glasses, working_alone=True, after_hours=True, training_months_ago=6  (all other facts false or 0)
+  slowest solver call: 1.3 ms (limit 5000 ms)
+
+=== H3 [hard] (narrow_relaxation_with_overlap) ===
+amendment: The rule against working alone after hours no longer applies to corrosive work done inside a fume hood. It still applies to anything toxic.
+  Notation A and B mean the same thing (old, new, scope): True
+  task sanity: new differs from old inside scope=True (expected True), new identical to old outside scope=True, new rules can be met=True
+  [PASS] CORRECT: intended new rules  -> IN=proved OUT=proved B-verdict=pass (rules vs old, by content: -1 +1) (as expected)
+  [FAIL] WRONG overlap trap: toxic+corrosive in a hood also let off  -> IN=proved OUT=counterexample B-verdict=fail (rules vs old, by content: -1 +1) (as expected)
+      outside-scope counterexample: is_corrosive=True, is_toxic=True, in_fume_hood=True, eye_protection=splash_goggles, working_alone=True, after_hours=True, supervisor_approval=True  (all other facts false or 0)
+  [FAIL] WRONG outside scope: anything in a hood let off, toxic included  -> IN=proved OUT=counterexample B-verdict=fail (rules vs old, by content: -1 +1) (as expected)
+      outside-scope counterexample: is_toxic=True, in_fume_hood=True, eye_protection=safety_glasses, working_alone=True, after_hours=True, supervisor_approval=True  (all other facts false or 0)
+  [FAIL] WRONG interaction: also dropped supervisor approval for that case  -> IN=counterexample OUT=proved B-verdict=fail (rules vs old, by content: -2 +2) (as expected)
+      inside-scope counterexample: is_corrosive=True, is_peroxide_former=True, in_fume_hood=True, eye_protection=safety_glasses, working_alone=True, after_hours=True, container_opened=True  (all other facts false or 0)
+  slowest solver call: 1.2 ms (limit 5000 ms)
+
+=== Malformed answers (graded against T1; each must be parse_error, score 0, no crash) ===
+  [PARSE_ERROR] score=0 A: 5000 nested 'not': answer longer than 5000 characters (as expected)
+  [PARSE_ERROR] score=0 A: 1000 nested 'not' (under the length cap): nesting deeper than 12 (as expected)
+  [PARSE_ERROR] score=0 A: 200 nested parentheses: nesting deeper than 12 (as expected)
+  [PARSE_ERROR] score=0 A: 'and' chain of 20000 terms: answer longer than 5000 characters (as expected)
+  [PARSE_ERROR] score=0 A: null byte: answer contains control characters (for example a null byte) (as expected)
+  [PARSE_ERROR] score=0 A: empty answer: no rules found (as expected)
+  [PARSE_ERROR] score=0 B: 5000 nested 'not': answer longer than 20000 characters (as expected)
+  [PARSE_ERROR] score=0 B: 'all' list of 20000 terms: answer longer than 20000 characters (as expected)
+  [PARSE_ERROR] score=0 B: null byte: answer contains control characters (for example a null byte) (as expected)
+  [PARSE_ERROR] score=0 A: 5000 nested 'not', caps switched off: could not parse (RecursionError) (as expected)
+  [PARSE_ERROR] score=0 B: 5000 nested 'not', caps switched off: could not parse (RecursionError) (as expected)
+  [FAIL] score=0 A: legal 'and' chain of 160 terms (4804 chars) is graded normally (as expected)
+
+=== Format variants (graded against T3; intended R3 is: if is_corrosive then eye_protection == splash_goggles) ===
+  [PASS] True/False: lenient=pass (rewrite fired: True), strict=parse_error (as expected)
+  [PASS] quoted option, double quotes: lenient=pass (rewrite fired: True), strict=parse_error (as expected)
+  [PASS] quoted option, single quotes: lenient=pass (rewrite fired: True), strict=parse_error (as expected)
+  [PASS] trailing period on every line: lenient=pass (rewrite fired: True), strict=parse_error (as expected)
+  [PASS] && and ||: lenient=pass (rewrite fired: True), strict=parse_error (as expected)
+  [PASS] uppercase AND / OR / NOT: lenient=pass (rewrite fired: True), strict=parse_error (as expected)
+  [FAIL] all five at once, wrong value (must still fail, not pass): lenient=fail (rewrite fired: True), strict=parse_error (as expected)
+  [PARSE_ERROR] NOT accepted: ! for not: lenient=parse_error (rewrite fired: False), strict=parse_error (as expected)
+  [PARSE_ERROR] NOT accepted: single = for ==: lenient=parse_error (rewrite fired: False), strict=parse_error (as expected)
+  [PARSE_ERROR] NOT accepted: quoted text that is not an option: lenient=parse_error (rewrite fired: False), strict=parse_error (as expected)
+  [PARSE_ERROR] NOT accepted: quoted option on a true/false fact: lenient=parse_error (rewrite fired: False), strict=parse_error (as expected)
+  [PARSE_ERROR] NOT accepted: TRUE in capitals: lenient=parse_error (rewrite fired: False), strict=parse_error (as expected)
+
+=== Solver timeout handling ===
+  [COULD_NOT_VERIFY] nonlinear formula with a 500 ms limit -> IN=unknown OUT=unknown (as expected)
+
+Slowest task: T1 at 14.7 ms per solver call (limit 5000 ms)
+68 answers graded across 11 tasks (plus malformed and timeout cases); problems: 0

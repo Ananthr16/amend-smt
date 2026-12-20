@@ -1,0 +1,232 @@
+# AMEND-SMT example tasks, Notation A.  Facts and their ranges are declared in facts_A.txt.
+#
+# Grammar, informally:
+#   rule <ID>: <condition>
+#   rule <ID>: if <condition> then <condition>
+#   condition  := comparison | bool_fact | not c | c and c | c or c | ( c )
+#   comparison := fact == value | fact != value          (true/false and fixed-option facts)
+#               | fact ==,!=,<,<=,>,>= whole_number      (whole-number facts)
+# A situation is compliant when every rule holds. Rule IDs are labels only:
+# answers are compared by what the rules mean, never by ID or order.
+
+# ===================== BASIC TIER: 4 to 5 rules, one change =====================
+
+task T1
+tier: basic
+kind: change_number
+amendment: Opened containers of peroxide-forming chemicals must now be tested for peroxides at least every 3 months, instead of every 6 months.
+scope: is_peroxide_former and container_opened
+old:
+  rule R1: training_months_ago <= 12
+  rule R2: eye_protection != none
+  rule R3: if is_corrosive then eye_protection == splash_goggles
+  rule R4: if is_peroxide_former and container_opened then months_since_peroxide_test <= 6
+  rule R5: if working_alone and (is_flammable or is_corrosive or is_toxic or is_peroxide_former) then supervisor_approval
+new:
+  rule R1: training_months_ago <= 12
+  rule R2: eye_protection != none
+  rule R3: if is_corrosive then eye_protection == splash_goggles
+  rule R4: if is_peroxide_former and container_opened then months_since_peroxide_test <= 3
+  rule R5: if working_alone and (is_flammable or is_corrosive or is_toxic or is_peroxide_former) then supervisor_approval
+
+task T2
+tier: basic
+kind: add_exception
+amendment: Toxic chemicals may now be handled outside a fume hood when the amount is 10 mL or less.
+scope: is_toxic and quantity_ml <= 10
+old:
+  rule R1: training_months_ago <= 12
+  rule R2: eye_protection != none
+  rule R3: if is_toxic then in_fume_hood
+  rule R4: if is_flammable and not in_fume_hood then quantity_ml <= 4000
+  rule R5: if working_alone and (is_flammable or is_corrosive or is_toxic or is_peroxide_former) then supervisor_approval
+new:
+  rule R1: training_months_ago <= 12
+  rule R2: eye_protection != none
+  rule R3: if is_toxic and quantity_ml > 10 then in_fume_hood
+  rule R4: if is_flammable and not in_fume_hood then quantity_ml <= 4000
+  rule R5: if working_alone and (is_flammable or is_corrosive or is_toxic or is_peroxide_former) then supervisor_approval
+
+task T3
+tier: basic
+kind: remove_exception
+amendment: Splash goggles are now required for all work with corrosives, whatever the amount. The small-quantity exception is withdrawn.
+scope: is_corrosive and quantity_ml <= 50
+old:
+  rule R1: training_months_ago <= 12
+  rule R2: eye_protection != none
+  rule R3: if is_corrosive and quantity_ml > 50 then eye_protection == splash_goggles
+  rule R4: if is_toxic and quantity_ml > 10 then in_fume_hood
+  rule R5: if is_peroxide_former and container_opened then months_since_peroxide_test <= 6
+new:
+  rule R1: training_months_ago <= 12
+  rule R2: eye_protection != none
+  rule R3: if is_corrosive then eye_protection == splash_goggles
+  rule R4: if is_toxic and quantity_ml > 10 then in_fume_hood
+  rule R5: if is_peroxide_former and container_opened then months_since_peroxide_test <= 6
+
+task T4
+tier: basic
+kind: add_rule
+amendment: New rule: anyone working alone with a hazardous chemical (one that is flammable, corrosive, toxic, or a peroxide former) needs prior approval from their supervisor.
+scope: working_alone and (is_flammable or is_corrosive or is_toxic or is_peroxide_former)
+old:
+  rule R1: training_months_ago <= 12
+  rule R2: eye_protection != none
+  rule R3: if is_corrosive then eye_protection == splash_goggles
+  rule R4: if is_toxic and quantity_ml > 10 then in_fume_hood
+new:
+  rule R1: training_months_ago <= 12
+  rule R2: eye_protection != none
+  rule R3: if is_corrosive then eye_protection == splash_goggles
+  rule R4: if is_toxic and quantity_ml > 10 then in_fume_hood
+  rule R5: if working_alone and (is_flammable or is_corrosive or is_toxic or is_peroxide_former) then supervisor_approval
+
+task T5
+tier: basic
+kind: delete_rule
+amendment: The 4-litre limit on flammable liquids at the open bench is removed from this policy; bench quantities are now covered by the building's fire-code plan.
+scope: is_flammable and not in_fume_hood and quantity_ml > 4000
+old:
+  rule R1: training_months_ago <= 12
+  rule R2: eye_protection != none
+  rule R3: if is_toxic and quantity_ml > 10 then in_fume_hood
+  rule R4: if is_flammable and not in_fume_hood then quantity_ml <= 4000
+  rule R5: if working_alone and (is_flammable or is_corrosive or is_toxic or is_peroxide_former) then supervisor_approval
+new:
+  rule R1: training_months_ago <= 12
+  rule R2: eye_protection != none
+  rule R3: if is_toxic and quantity_ml > 10 then in_fume_hood
+  rule R5: if working_alone and (is_flammable or is_corrosive or is_toxic or is_peroxide_former) then supervisor_approval
+
+task T6
+tier: basic
+kind: change_with_interaction
+amendment: Researchers may now work alone after hours with toxic chemicals, provided their supervisor has approved it.
+scope: after_hours and is_toxic and working_alone and supervisor_approval
+old:
+  rule R1: training_months_ago <= 12
+  rule R2: eye_protection != none
+  rule R3: if is_toxic and quantity_ml > 10 then in_fume_hood
+  rule R4: if working_alone and (is_flammable or is_corrosive or is_toxic or is_peroxide_former) then supervisor_approval
+  rule R5: if after_hours and is_toxic then not working_alone
+new:
+  rule R1: training_months_ago <= 12
+  rule R2: eye_protection != none
+  rule R3: if is_toxic and quantity_ml > 10 then in_fume_hood
+  rule R4: if working_alone and (is_flammable or is_corrosive or is_toxic or is_peroxide_former) then supervisor_approval
+  rule R5: if after_hours and is_toxic and not supervisor_approval then not working_alone
+
+task T7
+tier: basic
+kind: cross_cutting_extension
+amendment: Every rule that currently applies to flammable chemicals now also applies to peroxide-forming chemicals, whether or not they are flammable. Nothing else changes.
+scope: is_peroxide_former
+old:
+  rule R1: training_months_ago <= 12
+  rule R2: eye_protection != none
+  rule R3: if is_flammable and not in_fume_hood then quantity_ml <= 4000
+  rule R4: if is_peroxide_former and container_opened then months_since_peroxide_test <= 6
+  rule R5: if after_hours and is_flammable then not working_alone
+new:
+  rule R1: training_months_ago <= 12
+  rule R2: eye_protection != none
+  rule R3: if (is_flammable or is_peroxide_former) and not in_fume_hood then quantity_ml <= 4000
+  rule R4: if is_peroxide_former and container_opened then months_since_peroxide_test <= 6
+  rule R5: if after_hours and (is_flammable or is_peroxide_former) then not working_alone
+
+task T8
+tier: basic
+kind: no_change
+expect_change: no
+amendment: Eye protection must be worn whenever corrosive chemicals are handled.
+scope: is_corrosive
+old:
+  rule R1: training_months_ago <= 12
+  rule R2: eye_protection != none
+  rule R3: if is_corrosive then eye_protection == splash_goggles
+  rule R4: if is_toxic and quantity_ml > 10 then in_fume_hood
+  rule R5: if working_alone and (is_flammable or is_corrosive or is_toxic or is_peroxide_former) then supervisor_approval
+new:
+  rule R1: training_months_ago <= 12
+  rule R2: eye_protection != none
+  rule R3: if is_corrosive then eye_protection == splash_goggles
+  rule R4: if is_toxic and quantity_ml > 10 then in_fume_hood
+  rule R5: if working_alone and (is_flammable or is_corrosive or is_toxic or is_peroxide_former) then supervisor_approval
+
+# ===================== HARD TIER: 8 to 9 rules =====================
+# Harder because: more rules to keep straight, overlapping hazards matter,
+# exceptions to exceptions, and one sentence that needs two coordinated edits.
+
+task H1
+tier: hard
+kind: exception_to_exception
+amendment: The small-quantity fume-hood exception for toxic chemicals no longer applies if the chemical is also a peroxide former.
+scope: is_toxic and is_peroxide_former and quantity_ml <= 10
+old:
+  rule R1: training_months_ago <= 12
+  rule R2: eye_protection != none
+  rule R3: if is_corrosive and quantity_ml > 50 then eye_protection == splash_goggles
+  rule R4: if is_toxic and quantity_ml > 10 then in_fume_hood
+  rule R5: if is_flammable and not in_fume_hood then quantity_ml <= 4000
+  rule R6: if is_peroxide_former and container_opened then months_since_peroxide_test <= 6
+  rule R7: if working_alone and (is_flammable or is_corrosive or is_toxic or is_peroxide_former) then supervisor_approval
+  rule R8: if after_hours and (is_toxic or is_corrosive) then not working_alone
+new:
+  rule R1: training_months_ago <= 12
+  rule R2: eye_protection != none
+  rule R3: if is_corrosive and quantity_ml > 50 then eye_protection == splash_goggles
+  rule R4: if is_toxic and (quantity_ml > 10 or is_peroxide_former) then in_fume_hood
+  rule R5: if is_flammable and not in_fume_hood then quantity_ml <= 4000
+  rule R6: if is_peroxide_former and container_opened then months_since_peroxide_test <= 6
+  rule R7: if working_alone and (is_flammable or is_corrosive or is_toxic or is_peroxide_former) then supervisor_approval
+  rule R8: if after_hours and (is_toxic or is_corrosive) then not working_alone
+
+task H2
+tier: hard
+kind: two_coordinated_changes
+amendment: Safety training now only needs renewing every 24 months, except that anyone working alone after hours must have trained within the last 6 months.
+scope: (training_months_ago > 12 and training_months_ago <= 24) or (working_alone and after_hours and training_months_ago > 6)
+old:
+  rule R1: training_months_ago <= 12
+  rule R2: eye_protection != none
+  rule R3: if is_corrosive and quantity_ml > 50 then eye_protection == splash_goggles
+  rule R4: if is_toxic and quantity_ml > 10 then in_fume_hood
+  rule R5: if is_flammable and not in_fume_hood then quantity_ml <= 4000
+  rule R6: if is_peroxide_former and container_opened then months_since_peroxide_test <= 6
+  rule R7: if working_alone and (is_flammable or is_corrosive or is_toxic or is_peroxide_former) then supervisor_approval
+  rule R8: if after_hours and (is_toxic or is_corrosive) then not working_alone
+new:
+  rule R1: training_months_ago <= 24
+  rule R2: eye_protection != none
+  rule R3: if is_corrosive and quantity_ml > 50 then eye_protection == splash_goggles
+  rule R4: if is_toxic and quantity_ml > 10 then in_fume_hood
+  rule R5: if is_flammable and not in_fume_hood then quantity_ml <= 4000
+  rule R6: if is_peroxide_former and container_opened then months_since_peroxide_test <= 6
+  rule R7: if working_alone and (is_flammable or is_corrosive or is_toxic or is_peroxide_former) then supervisor_approval
+  rule R8: if after_hours and (is_toxic or is_corrosive) then not working_alone
+  rule R9: if working_alone and after_hours then training_months_ago <= 6
+
+task H3
+tier: hard
+kind: narrow_relaxation_with_overlap
+amendment: The rule against working alone after hours no longer applies to corrosive work done inside a fume hood. It still applies to anything toxic.
+scope: after_hours and working_alone and is_corrosive and not is_toxic and in_fume_hood
+old:
+  rule R1: training_months_ago <= 12
+  rule R2: eye_protection != none
+  rule R3: if is_corrosive and quantity_ml > 50 then eye_protection == splash_goggles
+  rule R4: if is_toxic and quantity_ml > 10 then in_fume_hood
+  rule R5: if is_flammable and not in_fume_hood then quantity_ml <= 4000
+  rule R6: if is_peroxide_former and container_opened then months_since_peroxide_test <= 6
+  rule R7: if working_alone and (is_flammable or is_corrosive or is_toxic or is_peroxide_former) then supervisor_approval
+  rule R8: if after_hours and (is_toxic or is_corrosive) then not working_alone
+new:
+  rule R1: training_months_ago <= 12
+  rule R2: eye_protection != none
+  rule R3: if is_corrosive and quantity_ml > 50 then eye_protection == splash_goggles
+  rule R4: if is_toxic and quantity_ml > 10 then in_fume_hood
+  rule R5: if is_flammable and not in_fume_hood then quantity_ml <= 4000
+  rule R6: if is_peroxide_former and container_opened then months_since_peroxide_test <= 6
+  rule R7: if working_alone and (is_flammable or is_corrosive or is_toxic or is_peroxide_former) then supervisor_approval
+  rule R8: if after_hours and (is_toxic or (is_corrosive and not in_fume_hood)) then not working_alone

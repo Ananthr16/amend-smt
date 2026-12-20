@@ -1,0 +1,15 @@
+{
+  "is_flammable":               {"type": "bool"},
+  "is_corrosive":               {"type": "bool"},
+  "is_toxic":                   {"type": "bool"},
+  "is_peroxide_former":         {"type": "bool"},
+  "quantity_ml":                {"type": "int",  "min": 0, "max": 20000},
+  "in_fume_hood":               {"type": "bool"},
+  "eye_protection":             {"type": "enum", "values": ["none", "safety_glasses", "splash_goggles"]},
+  "working_alone":              {"type": "bool"},
+  "after_hours":                {"type": "bool"},
+  "supervisor_approval":        {"type": "bool"},
+  "training_months_ago":        {"type": "int",  "min": 0, "max": 120},
+  "container_opened":           {"type": "bool"},
+  "months_since_peroxide_test": {"type": "int",  "min": 0, "max": 120}
+}
