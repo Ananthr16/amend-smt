@@ -1,0 +1,65 @@
+You are updating a laboratory safety policy that is written as formal rules.
+
+FACTS
+Each situation (one person doing one piece of lab work) is described by these facts, with their allowed values:
+{
+  "is_flammable": {"type": "bool"},
+  "is_corrosive": {"type": "bool"},
+  "is_toxic": {"type": "bool"},
+  "is_peroxide_former": {"type": "bool"},
+  "quantity_ml": {"type": "int", "min": 0, "max": 20000},
+  "in_fume_hood": {"type": "bool"},
+  "eye_protection": {"type": "enum", "values": ["none", "safety_glasses", "splash_goggles"]},
+  "working_alone": {"type": "bool"},
+  "after_hours": {"type": "bool"},
+  "supervisor_approval": {"type": "bool"},
+  "training_months_ago": {"type": "int", "min": 0, "max": 120},
+  "container_opened": {"type": "bool"},
+  "months_since_peroxide_test": {"type": "int", "min": 0, "max": 120}
+}
+
+RULE LANGUAGE
+The rules are a JSON list. Each rule is an object:
+  {"id": <ID>, "if": <condition>, "then": <condition>}   ("if" may be left out)
+A condition is one of:
+  - a comparison {"fact": <fact>, "op": <op>, "value": <value>}
+      true/false facts: op "==" or "!=" with value true or false
+      one-of facts: op "==" or "!=" with one of the listed options (a string)
+      whole-number facts: op "==", "!=", "<", "<=", ">" or ">=" with a whole number
+  - {"all": [<condition>, ...]} (all must hold), {"any": [<condition>, ...]} (at least one holds),
+    or {"not": <condition>}
+Use only the facts and options listed above.
+A situation is compliant when every rule holds.
+
+WORKED EXAMPLE (E3, a practice example that is separate from your task)
+Current rules:
+[
+  {"id": "R1", "if": {"all": [{"fact": "is_flammable", "op": "==", "value": true}, {"fact": "quantity_ml", "op": ">", "value": 250}]}, "then": {"fact": "eye_protection", "op": "!=", "value": "none"}},
+  {"id": "R2", "if": {"all": [{"fact": "after_hours", "op": "==", "value": true}, {"not": {"fact": "supervisor_approval", "op": "==", "value": true}}]}, "then": {"not": {"fact": "is_toxic", "op": "==", "value": true}}},
+  {"id": "R3", "then": {"fact": "training_months_ago", "op": "<=", "value": 36}}
+]
+Amendment: New rule: an opened container of a corrosive chemical may only be handled inside a fume hood.
+Answer:
+<rules>
+[
+  {"id": "R1", "if": {"all": [{"fact": "is_flammable", "op": "==", "value": true}, {"fact": "quantity_ml", "op": ">", "value": 250}]}, "then": {"fact": "eye_protection", "op": "!=", "value": "none"}},
+  {"id": "R2", "if": {"all": [{"fact": "after_hours", "op": "==", "value": true}, {"not": {"fact": "supervisor_approval", "op": "==", "value": true}}]}, "then": {"not": {"fact": "is_toxic", "op": "==", "value": true}}},
+  {"id": "R3", "then": {"fact": "training_months_ago", "op": "<=", "value": 36}},
+  {"id": "R4", "if": {"all": [{"fact": "is_corrosive", "op": "==", "value": true}, {"fact": "container_opened", "op": "==", "value": true}]}, "then": {"fact": "in_fume_hood", "op": "==", "value": true}}
+]
+</rules>
+
+YOUR TASK
+Current rules:
+[
+  {"id": "R1", "then": {"fact": "training_months_ago", "op": "<=", "value": 12}},
+  {"id": "R2", "then": {"fact": "eye_protection", "op": "!=", "value": "none"}},
+  {"id": "R3", "if": {"all": [{"fact": "is_toxic", "op": "==", "value": true}, {"fact": "quantity_ml", "op": ">", "value": 10}]}, "then": {"fact": "in_fume_hood", "op": "==", "value": true}},
+  {"id": "R4", "if": {"all": [{"fact": "working_alone", "op": "==", "value": true}, {"any": [{"fact": "is_flammable", "op": "==", "value": true}, {"fact": "is_corrosive", "op": "==", "value": true}, {"fact": "is_toxic", "op": "==", "value": true}, {"fact": "is_peroxide_former", "op": "==", "value": true}]}]}, "then": {"fact": "supervisor_approval", "op": "==", "value": true}},
+  {"id": "R5", "if": {"all": [{"fact": "after_hours", "op": "==", "value": true}, {"fact": "is_toxic", "op": "==", "value": true}]}, "then": {"not": {"fact": "working_alone", "op": "==", "value": true}}}
+]
+Amendment: Researchers may now work alone after hours with toxic chemicals, provided their supervisor has approved it.
+
+INSTRUCTIONS
+Apply the amendment to the current rules. Change only what the amendment requires; everything else must keep its current meaning. If the current rules already say what the amendment says, return them unchanged.
+Answer with the full updated rule list (every rule, changed or not) between <rules> and </rules>, in the rule language above. Write nothing else.

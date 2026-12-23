@@ -1,0 +1,458 @@
+[
+  {
+    "id": "E1",
+    "kind": "change_number",
+    "family": "number",
+    "amendment": "The after-hours limit for flammable liquids is lowered from 1000 mL to 500 mL.",
+    "scope": {
+      "all": [
+        {
+          "fact": "is_flammable",
+          "op": "==",
+          "value": true
+        },
+        {
+          "fact": "after_hours",
+          "op": "==",
+          "value": true
+        },
+        {
+          "fact": "quantity_ml",
+          "op": ">",
+          "value": 500
+        }
+      ]
+    },
+    "old": [
+      {
+        "id": "R1",
+        "if": {
+          "all": [
+            {
+              "fact": "is_corrosive",
+              "op": "==",
+              "value": true
+            },
+            {
+              "fact": "quantity_ml",
+              "op": ">",
+              "value": 500
+            }
+          ]
+        },
+        "then": {
+          "fact": "in_fume_hood",
+          "op": "==",
+          "value": true
+        }
+      },
+      {
+        "id": "R2",
+        "if": {
+          "all": [
+            {
+              "fact": "is_flammable",
+              "op": "==",
+              "value": true
+            },
+            {
+              "fact": "after_hours",
+              "op": "==",
+              "value": true
+            }
+          ]
+        },
+        "then": {
+          "fact": "quantity_ml",
+          "op": "<=",
+          "value": 1000
+        }
+      },
+      {
+        "id": "R3",
+        "if": {
+          "all": [
+            {
+              "fact": "is_peroxide_former",
+              "op": "==",
+              "value": true
+            },
+            {
+              "not": {
+                "fact": "container_opened",
+                "op": "==",
+                "value": true
+              }
+            }
+          ]
+        },
+        "then": {
+          "fact": "months_since_peroxide_test",
+          "op": "<=",
+          "value": 18
+        }
+      }
+    ],
+    "new": [
+      {
+        "id": "R1",
+        "if": {
+          "all": [
+            {
+              "fact": "is_corrosive",
+              "op": "==",
+              "value": true
+            },
+            {
+              "fact": "quantity_ml",
+              "op": ">",
+              "value": 500
+            }
+          ]
+        },
+        "then": {
+          "fact": "in_fume_hood",
+          "op": "==",
+          "value": true
+        }
+      },
+      {
+        "id": "R2",
+        "if": {
+          "all": [
+            {
+              "fact": "is_flammable",
+              "op": "==",
+              "value": true
+            },
+            {
+              "fact": "after_hours",
+              "op": "==",
+              "value": true
+            }
+          ]
+        },
+        "then": {
+          "fact": "quantity_ml",
+          "op": "<=",
+          "value": 500
+        }
+      },
+      {
+        "id": "R3",
+        "if": {
+          "all": [
+            {
+              "fact": "is_peroxide_former",
+              "op": "==",
+              "value": true
+            },
+            {
+              "not": {
+                "fact": "container_opened",
+                "op": "==",
+                "value": true
+              }
+            }
+          ]
+        },
+        "then": {
+          "fact": "months_since_peroxide_test",
+          "op": "<=",
+          "value": 18
+        }
+      }
+    ]
+  },
+  {
+    "id": "E2",
+    "kind": "add_exception",
+    "family": "exception",
+    "amendment": "Corrosive work may now be done alone when the amount is 20 mL or less.",
+    "scope": {
+      "all": [
+        {
+          "fact": "is_corrosive",
+          "op": "==",
+          "value": true
+        },
+        {
+          "fact": "quantity_ml",
+          "op": "<=",
+          "value": 20
+        }
+      ]
+    },
+    "old": [
+      {
+        "id": "R1",
+        "if": {
+          "all": [
+            {
+              "fact": "is_toxic",
+              "op": "==",
+              "value": true
+            },
+            {
+              "fact": "after_hours",
+              "op": "==",
+              "value": true
+            }
+          ]
+        },
+        "then": {
+          "fact": "supervisor_approval",
+          "op": "==",
+          "value": true
+        }
+      },
+      {
+        "id": "R2",
+        "if": {
+          "fact": "is_corrosive",
+          "op": "==",
+          "value": true
+        },
+        "then": {
+          "not": {
+            "fact": "working_alone",
+            "op": "==",
+            "value": true
+          }
+        }
+      },
+      {
+        "id": "R3",
+        "if": {
+          "fact": "quantity_ml",
+          "op": ">",
+          "value": 2000
+        },
+        "then": {
+          "fact": "in_fume_hood",
+          "op": "==",
+          "value": true
+        }
+      }
+    ],
+    "new": [
+      {
+        "id": "R1",
+        "if": {
+          "all": [
+            {
+              "fact": "is_toxic",
+              "op": "==",
+              "value": true
+            },
+            {
+              "fact": "after_hours",
+              "op": "==",
+              "value": true
+            }
+          ]
+        },
+        "then": {
+          "fact": "supervisor_approval",
+          "op": "==",
+          "value": true
+        }
+      },
+      {
+        "id": "R2",
+        "if": {
+          "all": [
+            {
+              "fact": "is_corrosive",
+              "op": "==",
+              "value": true
+            },
+            {
+              "fact": "quantity_ml",
+              "op": ">",
+              "value": 20
+            }
+          ]
+        },
+        "then": {
+          "not": {
+            "fact": "working_alone",
+            "op": "==",
+            "value": true
+          }
+        }
+      },
+      {
+        "id": "R3",
+        "if": {
+          "fact": "quantity_ml",
+          "op": ">",
+          "value": 2000
+        },
+        "then": {
+          "fact": "in_fume_hood",
+          "op": "==",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "E3",
+    "kind": "add_rule",
+    "family": "rule_set",
+    "amendment": "New rule: an opened container of a corrosive chemical may only be handled inside a fume hood.",
+    "scope": {
+      "all": [
+        {
+          "fact": "is_corrosive",
+          "op": "==",
+          "value": true
+        },
+        {
+          "fact": "container_opened",
+          "op": "==",
+          "value": true
+        }
+      ]
+    },
+    "old": [
+      {
+        "id": "R1",
+        "if": {
+          "all": [
+            {
+              "fact": "is_flammable",
+              "op": "==",
+              "value": true
+            },
+            {
+              "fact": "quantity_ml",
+              "op": ">",
+              "value": 250
+            }
+          ]
+        },
+        "then": {
+          "fact": "eye_protection",
+          "op": "!=",
+          "value": "none"
+        }
+      },
+      {
+        "id": "R2",
+        "if": {
+          "all": [
+            {
+              "fact": "after_hours",
+              "op": "==",
+              "value": true
+            },
+            {
+              "not": {
+                "fact": "supervisor_approval",
+                "op": "==",
+                "value": true
+              }
+            }
+          ]
+        },
+        "then": {
+          "not": {
+            "fact": "is_toxic",
+            "op": "==",
+            "value": true
+          }
+        }
+      },
+      {
+        "id": "R3",
+        "then": {
+          "fact": "training_months_ago",
+          "op": "<=",
+          "value": 36
+        }
+      }
+    ],
+    "new": [
+      {
+        "id": "R1",
+        "if": {
+          "all": [
+            {
+              "fact": "is_flammable",
+              "op": "==",
+              "value": true
+            },
+            {
+              "fact": "quantity_ml",
+              "op": ">",
+              "value": 250
+            }
+          ]
+        },
+        "then": {
+          "fact": "eye_protection",
+          "op": "!=",
+          "value": "none"
+        }
+      },
+      {
+        "id": "R2",
+        "if": {
+          "all": [
+            {
+              "fact": "after_hours",
+              "op": "==",
+              "value": true
+            },
+            {
+              "not": {
+                "fact": "supervisor_approval",
+                "op": "==",
+                "value": true
+              }
+            }
+          ]
+        },
+        "then": {
+          "not": {
+            "fact": "is_toxic",
+            "op": "==",
+            "value": true
+          }
+        }
+      },
+      {
+        "id": "R3",
+        "then": {
+          "fact": "training_months_ago",
+          "op": "<=",
+          "value": 36
+        }
+      },
+      {
+        "id": "R4",
+        "if": {
+          "all": [
+            {
+              "fact": "is_corrosive",
+              "op": "==",
+              "value": true
+            },
+            {
+              "fact": "container_opened",
+              "op": "==",
+              "value": true
+            }
+          ]
+        },
+        "then": {
+          "fact": "in_fume_hood",
+          "op": "==",
+          "value": true
+        }
+      }
+    ]
+  }
+]

@@ -2,17 +2,57 @@
 
 Start with language.md (the facts and the language), then recommendation.md.
 
-To rerun the checks: `pip install z3-solver`, then `python check.py` (the output is in check_output.txt). Add `--write-b` to regenerate tasks_B.json from tasks_A.txt.
+To rerun the checks: `pip install z3-solver`, then `python check.py` (the output is in check_output.txt). Add `--write-b` to regenerate tasks_B.json from tasks_A.txt, or `--write-examples-b` to regenerate examples_B.json.
 
-Last run (2026-12-20): 68 answers graded across 11 tasks, plus malformed-answer, format-variant and timeout cases; problems: 0. The slowest solver call took under 20 ms, against a 5000 ms limit.
+Last run (2026-12-22, prompts v2): 71 answers graded across 11 tasks and 3 worked examples, plus malformed-answer, format-variant and timeout cases; problems: 0. The slowest solver call took under 20 ms, against a 5000 ms limit.
 
 | File | Contents |
 |---|---|
 | facts_A.txt, facts.json | The 13 facts with their ranges (Notation A and JSON) |
 | tasks_A.txt, tasks_B.json | 11 tasks (T1 to T8 basic, H1 to H3 hard) |
-| notation_a.py, notation_b.py | Parsers. `parse_answer()` checks the length, depth and character limits first, then turns any failure into ParseError. Notation A also rewrites 5 harmless format variants before parsing (`lenient=False` turns this off) |
+| examples_A.txt, examples_B.json | 3 worked examples (E1 to E3) shown in prompts. They aren't graded, and they share no rule with any task. check.py proves them correct |
+| notation_a.py, notation_b.py | Parsers. `parse_answer()` checks the length, depth and character limits first, then turns any failure into ParseError. The grader accepts 6 harmless format variants in lenient mode (see language.md); `lenient=False` turns them off |
 | to_z3.py | Shared translation to Z3 |
-| check.py | Task checks plus `grade_answer()`, the prototype grading function (never raises; uses a 5 s Z3 timeout) |
+| check.py | Task checks plus `grade_answer()`, the prototype grading function (never raises; uses a 5 s Z3 timeout). `strip_code_fence()` (variant 6) lives here, so the harness and the grader share it |
 | check_output.txt | Output of the last run |
+| harness.py | Baseline harness core: worked-example selection, `build_prompt(task, notation)`, prompt fingerprints, `extract_rules()` (text in the last `<rules>` block, ignoring `<think>`; a missing or empty block is a parse error), `grade_output()`, the example-copy check, and the report table |
+| export_prompts.py | Writes prompts/T1_A.txt ... prompts/H3_B.txt, prompts/all_prompts.md and results/results_template.txt |
+| grade_results.py | Grades a filled-in results template (.txt) or a run_local.py output (.json) and prints and saves the report |
+| run_local.py | Sends every prompt to a local Ollama model (k samples, default 8, temperature 0.7), saves raw outputs as it goes, grades them and writes the report. Records when a reply was cut off at --max-tokens. Standard library only |
+| check_ollama.py | Preflight check to run before run_local.py: is Ollama answering, which models are installed, is yours one of them, and does one prompt (T1, Notation A) work. Every failure prints a next step. Standard library only |
+| test_harness.py, test_harness_output.txt | Tests the harness with known answers, malformed replies and a fake Ollama server (no real model needed) |
+
+## Baseline harness: how to run
+
+All commands run from this folder. Python 3.9 or newer, plus `pip install z3-solver`.
+
+1. **Prompts for manual runs:** `python export_prompts.py`. Paste each `prompts/<task>_<A|B>.txt` into a fresh chat (or copy from `prompts/all_prompts.md`).
+2. **Record the replies:** copy `results/results_template.txt` to a new name (for example `results/frontier_x.txt`), put the model name on the first line, and paste each full reply under its `=== T1 A ===` header. Empty sections are skipped. Repeat a header to add more samples.
+3. **Grade them:** `python grade_results.py results/frontier_x.txt`. This prints the report and saves `results/frontier_x_report.md`. Pass several files to put several models in one report.
+4. **Local model (on your Mac):** see "Running qwen3.5:4b locally" below. Options: `--k 8 --temperature 0.7 --max-tokens 4096 --think on|off --tasks T1,H2 --notations A,B`. Raw outputs go to `results/<model>_k8_t0.7_think-<on|off|default>_p<prompt fingerprint>.json`, and the report goes next to that file. Re-running the same command resumes an interrupted run, but only reuses samples whose prompt fingerprint matches the current prompts.
+5. **Check the harness itself:** `python test_harness.py`.
+
+The report gives, per model, notation, mode (strict and lenient) and task: samples, parse-error rate, pass rate, failures wrong inside the scope, failures that changed things outside the scope, and could-not-verify. It also names the worked example each task's prompt showed, and counts answers that copied a rule only the example needed. Finally it gives an overall pass rate per notation, and flags ALL PASS / ALL FAIL tasks, which give a training run nothing to learn from.
+
+Each prompt holds the facts with their ranges, the rule syntax, one worked example (E1, E2 or E3, named in the prompt), the current rules, the amendment and the answer format. It never holds the intended answer, the scope or anything about grading. A and B prompts are worded the same apart from the syntax and the one A-only precedence sentence; test_harness.py checks this.
+
+### Prompt versions
+
+- **v1** (2026-12-22, first qwen3.5:4b run): this version used graded tasks as worked examples, mostly T1. **`results/qwen3.5_4b_k8_t0.7_think-off.json` was made with the v1 prompts.** It is kept unchanged as the v1 baseline. grade_results.py labels it "(v1 prompts)", so it is never pooled with newer results.
+- **v2** (current, fingerprint 794e1325): two changes, both because of what the v1 run showed.
+  1. **Dedicated worked examples.** In v1, T1's change (peroxide test every 6 months becomes every 3) leaked into answers: in H1, 4 of 8 Notation A answers copied it into an unrelated rule. v2 shows one of three dedicated examples, E1 to E3, chosen by code (`harness.example_problems`). The rule the example edits must not appear in the task's current rules. The example's changed or added rules must not appear in the task's rules or its answer. The task's needed rules must not appear in the example. The example must show a different kind of change than the task. No example is used more than 4 times. The graded tasks couldn't meet these rules for every task (no graded task qualifies as H2's example), so I wrote the dedicated examples. Each one uses rules and thresholds that appear in no task.
+  2. **Precedence sentence** (Notation A only): "and binds tighter than or; when you mix them, use parentheses." In v1, a T7 answer wrote `is_flammable or is_peroxide_former and not in_fume_hood`, which doesn't mean what the model intended.
+
+## Running qwen3.5:4b locally
+
+1. **Preflight:** `python check_ollama.py qwen3.5:4b --think off`. It checks that Ollama answers at localhost:11434, lists your models, confirms qwen3.5:4b is installed, and sends the T1 prompt once. It then shows the reply, whether the model thought first, the time taken and whether the reply was cut off. If anything fails, it says what to do next.
+2. **Small first run:** `python run_local.py qwen3.5:4b --tasks T1 --notations A --k 2 --think off`. This makes 2 calls; check that the report looks sensible.
+3. **Full run:** `python run_local.py qwen3.5:4b --think off`. That's 11 tasks × 2 notations × 8 samples = 176 calls.
+4. **Optional thinking run:** `python run_local.py qwen3.5:4b --think on --max-tokens 8192`. It goes to its own results file, because the thinking setting is part of the file name.
+5. **A-only rerun with the v2 prompts:** `python run_local.py qwen3.5:4b --notations A --k 8 --think off`. This writes `results/qwen3.5_4b_k8_t0.7_think-off_p794e1325.json` and leaves the v1 file alone.
+
+**Thinking mode:** qwen3.5:4b thinks by default. Ollama returns the thinking separately from the answer, and the harness only ever grades the answer: text after any `<think>` section, including one that was cut off before `</think>`. Thinking tokens count toward `--max-tokens`. A reply cut off while still thinking has no answer, so it scores as a parse error, and run_local.py marks it `CUT OFF` and counts these at the end. If that happens, rerun with a larger `--max-tokens` (8192 or 16384) and a new `--out`, or use `--think off`.
+
+Last harness test (2026-12-22, prompts v2): ALL HARNESS CHECKS PASSED (see test_harness_output.txt).
 
 Known and deferred: the base rules repeat across tasks, and H1 to H3 share one base policy. The task generator will deal with that.

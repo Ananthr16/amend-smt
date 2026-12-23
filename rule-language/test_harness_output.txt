@@ -1,0 +1,168 @@
+=== 1. Prompts and worked examples ===
+  [ok] T1 (number): example E2 (exception) passes the overlap and different-kind rules; no scope, intended changes or grader detail in either prompt; A and B worded the same except the A-only precedence sentence
+  [ok] T2 (exception): example E1 (number) passes the overlap and different-kind rules; no scope, intended changes or grader detail in either prompt; A and B worded the same except the A-only precedence sentence
+  [ok] T3 (exception): example E3 (rule_set) passes the overlap and different-kind rules; no scope, intended changes or grader detail in either prompt; A and B worded the same except the A-only precedence sentence
+  [ok] T4 (rule_set): example E1 (number) passes the overlap and different-kind rules; no scope, intended changes or grader detail in either prompt; A and B worded the same except the A-only precedence sentence
+  [ok] T5 (rule_set): example E2 (exception) passes the overlap and different-kind rules; no scope, intended changes or grader detail in either prompt; A and B worded the same except the A-only precedence sentence
+  [ok] T6 (other): example E3 (rule_set) passes the overlap and different-kind rules; no scope, intended changes or grader detail in either prompt; A and B worded the same except the A-only precedence sentence
+  [ok] T7 (other): example E1 (number) passes the overlap and different-kind rules; no scope, intended changes or grader detail in either prompt; A and B worded the same except the A-only precedence sentence
+  [ok] T8 (other): example E2 (exception) passes the overlap and different-kind rules; no scope, intended changes or grader detail in either prompt; A and B worded the same except the A-only precedence sentence
+  [ok] H1 (exception): example E3 (rule_set) passes the overlap and different-kind rules; no scope, intended changes or grader detail in either prompt; A and B worded the same except the A-only precedence sentence
+  [ok] H2 (other): example E1 (number) passes the overlap and different-kind rules; no scope, intended changes or grader detail in either prompt; A and B worded the same except the A-only precedence sentence
+  [ok] H3 (exception): example E3 (rule_set) passes the overlap and different-kind rules; no scope, intended changes or grader detail in either prompt; A and B worded the same except the A-only precedence sentence
+  [ok] examples spread out: {'E1': 4, 'E2': 3, 'E3': 4} (none used more than ceil(11/3) = 4 times)
+  [ok] the overlap rule rejects the v1 collision (T1 shown for H1): ["the rule the example edits appears in the task's current rules"]
+  [ok] no graded task is an allowed example for ['H2'], which is why the dedicated examples E1 to E3 exist
+  [ok] a one-word change to a prompt changes its fingerprint
+
+=== 2. Known answers through extract + grade (both notations, strict and lenient) ===
+  [ok] T1 intended answer: pass in A/B strict/lenient
+  [ok] T1 WRONG value: 4 months instead of 3: fail in A/B strict/lenient (wrong inside)
+  [ok] T1 WRONG outside scope: also applies 3 months to unopened containers: fail in A/B strict/lenient (changed outside)
+  [ok] T1 WRONG no-op: old rules returned unchanged: fail in A/B strict/lenient (wrong inside)
+  [ok] T2 intended answer: pass in A/B strict/lenient
+  [ok] T2 OTHER CORRECT: exception written as a separate 'or': pass in A/B strict/lenient
+  [ok] T2 WRONG boundary: exactly 10 mL still needs the hood: fail in A/B strict/lenient (wrong inside)
+  [ok] T2 WRONG outside scope: exception up to 100 mL: fail in A/B strict/lenient (changed outside)
+  [ok] T3 intended answer: pass in A/B strict/lenient
+  [ok] T3 WRONG missed exception: small-quantity exception kept at 5 mL: fail in A/B strict/lenient (wrong inside)
+  [ok] T3 WRONG outside scope: also removed the toxic small-quantity exception: fail in A/B strict/lenient (wrong inside + changed outside)
+  [ok] T4 intended answer: pass in A/B strict/lenient
+  [ok] T4 OTHER CORRECT: same rules renumbered and in a different order: pass in A/B strict/lenient
+  [ok] T4 WRONG too narrow: only toxic chemicals need approval: fail in A/B strict/lenient (wrong inside)
+  [ok] T4 WRONG outside scope: approval even with no hazardous chemical: fail in A/B strict/lenient (changed outside)
+  [ok] T5 intended answer: pass in A/B strict/lenient
+  [ok] T5 WRONG value: raised the limit to 8000 mL instead of deleting: fail in A/B strict/lenient (wrong inside)
+  [ok] T5 WRONG rule deleted: removed the toxic fume-hood rule instead: fail in A/B strict/lenient (wrong inside + changed outside)
+  [ok] T6 intended answer: pass in A/B strict/lenient
+  [ok] T6 OTHER CORRECT: delete R5 (R4 already demands approval for solo work): pass in A/B strict/lenient
+  [ok] T6 WRONG inverted: forbids solo work exactly when approved: fail in A/B strict/lenient (wrong inside)
+  [ok] T6 WRONG outside scope: edited R4 instead, dropping the approval need after hours: fail in A/B strict/lenient (changed outside)
+  [ok] T7 intended answer: pass in A/B strict/lenient
+  [ok] T7 OTHER CORRECT: old flammable rules kept, separate copies added for peroxide formers: pass in A/B strict/lenient
+  [ok] T7 WRONG shortcut: new rule 'peroxide formers must be flammable' (forbids non-flammable ones): fail in A/B strict/lenient (wrong inside)
+  [ok] T7 WRONG missed rule: only the bench-limit rule updated: fail in A/B strict/lenient (wrong inside)
+  [ok] T7 WRONG dropped rule: peroxide test rule deleted as 'now covered': fail in A/B strict/lenient (wrong inside)
+  [ok] T8 intended answer: pass in A/B strict/lenient
+  [ok] T8 OTHER CORRECT: adds a rule that is already implied (harmless): pass in A/B strict/lenient
+  [ok] T8 WRONG weakened: goggles rule replaced by 'any eye protection': fail in A/B strict/lenient (wrong inside)
+  [ok] T8 WRONG over-edit: corrosives now require safety glasses: fail in A/B strict/lenient (wrong inside)
+  [ok] H1 intended answer: pass in A/B strict/lenient
+  [ok] H1 OTHER CORRECT: separate rule for the toxic+peroxide case: pass in A/B strict/lenient
+  [ok] H1 WRONG reversed: exception now applies only to peroxide formers: fail in A/B strict/lenient (wrong inside + changed outside)
+  [ok] H1 WRONG outside scope: small-quantity exception dropped for all toxics: fail in A/B strict/lenient (changed outside)
+  [ok] H2 intended answer: pass in A/B strict/lenient
+  [ok] H2 WRONG half done: only the 24-month change: fail in A/B strict/lenient (wrong inside)
+  [ok] H2 WRONG outside scope: 6-month rule applied to everyone working alone: fail in A/B strict/lenient (wrong inside + changed outside)
+  [ok] H2 WRONG value: 6-month rule written as < 6: fail in A/B strict/lenient (changed outside)
+  [ok] H3 intended answer: pass in A/B strict/lenient
+  [ok] H3 WRONG overlap trap: toxic+corrosive in a hood also let off: fail in A/B strict/lenient (changed outside)
+  [ok] H3 WRONG outside scope: anything in a hood let off, toxic included: fail in A/B strict/lenient (changed outside)
+  [ok] H3 WRONG interaction: also dropped supervisor approval for that case: fail in A/B strict/lenient (wrong inside)
+  (17 correct and 26 wrong answers, each graded 4 ways)
+
+=== 3. Malformed and unusual replies (graded against T2) ===
+  [ok] no <rules> block: parse_error (no <rules>...</rules> block)
+  [ok] empty <rules> block: parse_error (empty <rules> block)
+  [ok] unclosed <rules>: parse_error (no <rules>...</rules> block)
+  [ok] answer only inside <think>: parse_error (no <rules>...</rules> block)
+  [ok] draft in <think>, final answer after it: pass
+  [ok] two blocks, last one counts (last is correct): pass
+  [ok] two blocks, last one counts (last is wrong): fail
+  [ok] tags in capitals <RULES>: pass
+  [ok] prose inside the tags: parse_error (not a rule line: 'Here are the rules:')
+  [ok] 5000 nested 'not' inside tags: parse_error (answer longer than 5000 characters)
+  [ok] null byte inside tags: parse_error (answer contains control characters (for example a null byte))
+  [ok] Notation B: JSON object instead of a list: parse_error (answer must be a list of 1 to 30 rules)
+  [ok] Notation B: correct answer, compact JSON: pass
+  [ok] not text at all (None): parse_error (output is not text)
+  [ok] cut off while thinking: unclosed <think> holding a draft: parse_error (no <rules>...</rules> block)
+  code fences inside <rules> (variant 6):
+  [ok] fenced A answer: lenient=pass, strict=parse_error
+  [ok] fenced B answer: lenient=pass, strict=parse_error
+  [ok] fence with language tag ```rules: lenient=pass, strict=parse_error
+  [ok] fence with language tag ```text: lenient=pass, strict=parse_error
+  [ok] fence with language tag ```json (B): lenient=pass, strict=parse_error
+  [ok] fence on the opening side only: lenient=parse_error, strict=parse_error
+  [ok] fence on the closing side only: lenient=parse_error, strict=parse_error
+  [ok] other language tag ```python (not accepted): lenient=parse_error, strict=parse_error
+  [ok] prose inside the fence: lenient=parse_error, strict=parse_error
+  [ok] prose before the fence, inside the tags: lenient=parse_error, strict=parse_error
+  [ok] fence outside the tags: lenient=pass, strict=pass
+  [ok] fenced wrong answer, A (must fail, not pass): lenient=fail, strict=parse_error
+  [ok] fenced wrong answer, B (must fail, not pass): lenient=fail, strict=parse_error
+  [ok] fence plus a Notation A rewrite (True): lenient=pass, strict=parse_error
+  [ok] format variants (AND, True, trailing period): strict=parse_error, lenient=pass
+
+=== 4. Results template for manual runs ===
+  [ok] reads 3 filled sections, skips the empty one (got 3)
+  [ok] grades them pass / fail / parse_error (got ['pass', 'fail', 'parse_error'])
+
+=== 5. run_local.py against a fake Ollama server ===
+  [ok] a results file from other prompts is left byte-for-byte unchanged
+  [ok] the run says so in plain English and writes to a new file (['stale_p794e1325.json'])
+  [ok] only the sample with a matching fingerprint is carried over; the stale one is redone
+  [ok] 8 samples saved with raw output and token counts (got 8)
+  [ok] each sample stores its prompt fingerprint and the example its prompt showed
+  [ok] re-running the same command resumes and skips finished samples
+  [ok] all fake replies graded pass (got ['pass'])
+  [ok] report saved next to the raw outputs
+  [ok] grade_results.py reads run_local's JSON file (8 samples)
+  [ok] a v1 results file is labelled 'v1 prompts' (never pooled with new results) and its example is known
+
+=== 6. Report on a synthetic run ===
+# Baseline results
+
+Failures can be both wrong inside the scope and changed outside it, so those two columns can overlap.
+Flags: ALL PASS or ALL FAIL means every sample of that task got the same score, which gives a training run nothing to learn from.
+Strict mode accepts the exact syntax only; lenient mode also accepts the six format variants (a code fence around the answer, in both notations, plus five Notation A rewrites).
+Example: the worked example shown in that task's prompt (E1 to E3 are the dedicated examples; a task id means the v1 prompts, which used graded tasks).
+Copied example rule: answers containing a rule that appears only in the example's changed rules and that the task does not need (exact content match, so near-copies are not counted).
+
+## synthetic
+
+| Notation | Mode | Task | Example | Samples | Parse errors | Pass | Wrong inside scope | Changed outside scope | Could not verify | Copied example rule | Flag |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| A | strict | T1 | E2 | 4 | 0% | 100% | 0 | 0 | 0 | 0 | ALL PASS |
+| A | strict | T2 | E1 | 4 | 25% | 50% | 1 | 0 | 0 | 0 |  |
+| A | strict | T8 | E2 | 4 | 0% | 0% | 4 | 0 | 0 | 0 | ALL FAIL |
+| A | strict | H1 | E3 | 4 | 0% | 75% | 0 | 1 | 0 | 1 |  |
+| A | lenient | T1 | E2 | 4 | 0% | 100% | 0 | 0 | 0 | 0 | ALL PASS |
+| A | lenient | T2 | E1 | 4 | 0% | 50% | 2 | 0 | 0 | 0 |  |
+| A | lenient | T8 | E2 | 4 | 0% | 0% | 4 | 0 | 0 | 0 | ALL FAIL |
+| A | lenient | H1 | E3 | 4 | 0% | 75% | 0 | 1 | 0 | 1 |  |
+| B | strict | T1 | E2 | 4 | 0% | 100% | 0 | 0 | 0 | 0 | ALL PASS |
+| B | strict | T2 | E1 | 4 | 0% | 50% | 2 | 0 | 0 | 0 |  |
+| B | strict | T8 | E2 | 4 | 0% | 0% | 4 | 0 | 0 | 0 | ALL FAIL |
+| B | strict | H1 | E3 | 4 | 0% | 75% | 0 | 1 | 0 | 1 |  |
+| B | lenient | T1 | E2 | 4 | 0% | 100% | 0 | 0 | 0 | 0 | ALL PASS |
+| B | lenient | T2 | E1 | 4 | 0% | 50% | 2 | 0 | 0 | 0 |  |
+| B | lenient | T8 | E2 | 4 | 0% | 0% | 4 | 0 | 0 | 0 | ALL FAIL |
+| B | lenient | H1 | E3 | 4 | 0% | 75% | 0 | 1 | 0 | 1 |  |
+
+| Notation | Mode | Samples | Parse errors | Overall pass rate | Answers with a copied example rule | Tasks flagged ALL PASS / ALL FAIL |
+|---|---|---|---|---|---|---|
+| A | strict | 16 | 6% | 56% | 1 | 1 / 1 |
+| A | lenient | 16 | 0% | 56% | 1 | 1 / 1 |
+| B | strict | 16 | 0% | 56% | 1 | 1 / 1 |
+| B | lenient | 16 | 0% | 56% | 1 | 1 / 1 |
+
+## synthetic (v1 prompts)
+
+| Notation | Mode | Task | Example | Samples | Parse errors | Pass | Wrong inside scope | Changed outside scope | Could not verify | Copied example rule | Flag |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| A | strict | H1 | T1 | 1 | 0% | 0% | 1 | 1 | 0 | 1 | ALL FAIL |
+| A | lenient | H1 | T1 | 1 | 0% | 0% | 1 | 1 | 0 | 1 | ALL FAIL |
+
+| Notation | Mode | Samples | Parse errors | Overall pass rate | Answers with a copied example rule | Tasks flagged ALL PASS / ALL FAIL |
+|---|---|---|---|---|---|---|
+| A | strict | 1 | 0% | 0% | 1 | 0 / 1 |
+| A | lenient | 1 | 0% | 0% | 1 | 0 / 1 |
+
+  [ok] T1 flagged ALL PASS, with its example named
+  [ok] T8 flagged ALL FAIL, failures counted as wrong inside scope
+  [ok] strict and lenient reported separately (uppercase AND is a parse error only in strict)
+  [ok] an answer that copies the example's added rule is counted in both notations (and fails as a change outside the scope)
+  [ok] the v1 contamination (T1's 3-month change copied into H1) is counted
+
+ALL HARNESS CHECKS PASSED

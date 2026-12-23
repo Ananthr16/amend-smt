@@ -1,0 +1,52 @@
+# Worked examples shown in prompts (Notation A). These are NOT graded tasks.
+# Each uses the same facts as the tasks but rules and thresholds that appear in no task,
+# so copying from the example can never help, and a copied rule is easy to spot.
+# check.py proves each one correct with the same Z3 checks as the tasks.
+# family: which kind of change it shows; harness.py never shows an example of the
+# same family as the task being tested.
+
+task E1
+tier: example
+kind: change_number
+family: number
+amendment: The after-hours limit for flammable liquids is lowered from 1000 mL to 500 mL.
+scope: is_flammable and after_hours and quantity_ml > 500
+old:
+  rule R1: if is_corrosive and quantity_ml > 500 then in_fume_hood
+  rule R2: if is_flammable and after_hours then quantity_ml <= 1000
+  rule R3: if is_peroxide_former and not container_opened then months_since_peroxide_test <= 18
+new:
+  rule R1: if is_corrosive and quantity_ml > 500 then in_fume_hood
+  rule R2: if is_flammable and after_hours then quantity_ml <= 500
+  rule R3: if is_peroxide_former and not container_opened then months_since_peroxide_test <= 18
+
+task E2
+tier: example
+kind: add_exception
+family: exception
+amendment: Corrosive work may now be done alone when the amount is 20 mL or less.
+scope: is_corrosive and quantity_ml <= 20
+old:
+  rule R1: if is_toxic and after_hours then supervisor_approval
+  rule R2: if is_corrosive then not working_alone
+  rule R3: if quantity_ml > 2000 then in_fume_hood
+new:
+  rule R1: if is_toxic and after_hours then supervisor_approval
+  rule R2: if is_corrosive and quantity_ml > 20 then not working_alone
+  rule R3: if quantity_ml > 2000 then in_fume_hood
+
+task E3
+tier: example
+kind: add_rule
+family: rule_set
+amendment: New rule: an opened container of a corrosive chemical may only be handled inside a fume hood.
+scope: is_corrosive and container_opened
+old:
+  rule R1: if is_flammable and quantity_ml > 250 then eye_protection != none
+  rule R2: if after_hours and not supervisor_approval then not is_toxic
+  rule R3: training_months_ago <= 36
+new:
+  rule R1: if is_flammable and quantity_ml > 250 then eye_protection != none
+  rule R2: if after_hours and not supervisor_approval then not is_toxic
+  rule R3: training_months_ago <= 36
+  rule R4: if is_corrosive and container_opened then in_fume_hood

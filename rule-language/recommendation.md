@@ -55,7 +55,7 @@ Caveats:
 ## Open decisions (with my recommendation)
 
 1. Rules can't refer to each other. Keep them flat; interactions are already handled by checking meaning (T6, H3).
-2. Format strictness: **decided (b)**. Five harmless variants are rewritten before parsing (see language.md). The grader logs when a rewrite fires, and strict mode stays available so strict and lenient parse rates can be reported separately.
+2. Format strictness: **decided (b)**. Five harmless variants are rewritten before parsing; a code fence inside `<rules>` was added as a sixth on 2026-12-22 (see language.md). The grader logs when a rewrite fires, and strict mode stays available so strict and lenient parse rates can be reported separately.
 3. The model writes the full rule list, not a list of edits.
 4. Rule IDs must be unique but aren't graded.
 5. Don't require minimal edits. Log the content diff (`-x +y`) as a diagnostic.

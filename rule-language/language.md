@@ -44,7 +44,15 @@ rule R4: if is_toxic and (quantity_ml > 10 or is_peroxide_former) then in_fume_h
 
 **Limits:** an answer over 5000 characters (20000 for JSON), with more than 30 rules, nested more than 12 deep (40 brackets for JSON), or containing control characters scores 0 before parsing.
 
-**Accepted variants** (rewritten before parsing, decided 2026-12-20): `True`/`False`, a quoted option such as `"splash_goggles"` (only right after `fact ==`/`!=`, and only if it is one of that fact's options), one trailing period per line, `&&`/`||`, and uppercase `AND`/`OR`/`NOT`. Everything else outside the grammar scores 0.
+**Accepted variants** (lenient mode, rewritten before parsing; decided 2026-12-20 and 2026-12-22). There are six:
+1. `True`/`False`
+2. A quoted option such as `"splash_goggles"`, only right after `fact ==`/`!=`, and only if it is one of that fact's options
+3. One trailing period per line
+4. `&&`/`||`
+5. Uppercase `AND`/`OR`/`NOT`
+6. A code fence around the whole answer inside `<rules>`, in both notations: one opening line (```` ``` ````, ```` ```rules ````, ```` ```text ```` or ```` ```json ````) and one closing ```` ``` ```` line are removed, nothing else.
+
+Everything else outside the grammar scores 0, including a fence on one side only and prose inside the block. Strict mode accepts none of the six.
 
 ## What it can and can't say
 

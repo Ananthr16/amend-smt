@@ -22,9 +22,12 @@ grade_answer() is the grading function: it never raises, and returns one of
 pass (score 1) | fail | could_not_verify | parse_error (score 0). Every Z3 call
 has a timeout of Z3_TIMEOUT_MS.
 
-Run:  python check.py            (python check.py --write-b  regenerates tasks_B.json from tasks_A.txt)
+Run:  python check.py            (python check.py --write-b  regenerates tasks_B.json from tasks_A.txt;
+                                  --write-examples-b regenerates examples_B.json from examples_A.txt)
+It also checks the worked examples in examples_A.txt / examples_B.json the same way
+(they are shown in prompts, not graded) and that they share no rule with any task.
 """
-import json, os, sys, time
+import json, os, re, sys, time
 import z3
 import notation_a as A
 import notation_b as B
@@ -105,15 +108,37 @@ def grade_formulas(in_check, out_check, timeout_ms=None):
     return {"outcome": outcome, "in": r_in, "out": r_out, "cex_in": cex_in, "cex_out": cex_out}
 
 
+FENCE_OPEN_RE = re.compile(r"^```(rules|text|json)?[ \t]*$")
+FENCE_CLOSE_RE = re.compile(r"^```[ \t]*$")
+
+
+def strip_code_fence(text):
+    """Variant 6 (decided 2026-12-22), both notations: if the answer's first line is a
+    fence (``` or ```rules / ```text / ```json) AND its last line is a closing ```,
+    drop exactly those two lines. A fence on one side only, or any other text, is left
+    alone (and will then fail to parse)."""
+    if not isinstance(text, str):
+        return text
+    lines = text.strip().split("\n")
+    if len(lines) >= 3 and FENCE_OPEN_RE.match(lines[0].strip()) and FENCE_CLOSE_RE.match(lines[-1].strip()):
+        return "\n".join(lines[1:-1])
+    return text
+
+
 def grade_answer(old, new, scope, answer_text, notation="A", lenient=True):
     """The grading function. Never raises. Score is 1 only for a verified pass.
     Outcomes: pass | fail | could_not_verify | parse_error.
-    For Notation A, lenient=True first rewrites the five accepted variants
-    (see notation_a.py); "normalized" in the result says whether any fired."""
+    lenient=True first applies the accepted format variants: a code fence around
+    the whole answer is removed (both notations), and for Notation A the five
+    rewrites in notation_a.py. "normalized" in the result says whether any fired."""
     normalized = False
     try:
+        if lenient:
+            unfenced = strip_code_fence(answer_text)
+            normalized = unfenced != answer_text
+            answer_text = unfenced
         if notation == "A":
-            normalized = lenient and A.normalize(answer_text, FACTS) != answer_text
+            normalized = normalized or (lenient and A.normalize(answer_text, FACTS) != answer_text)
             cand = A.parse_answer(answer_text, FACTS, lenient=lenient)
         else:
             cand = B.parse_answer(answer_text, FACTS)
@@ -144,6 +169,11 @@ def canon(c):
     if c[0] == "not":
         return "not(" + canon(c[1]) + ")"
     return f"{c[1]}{c[2]}{c[3]}"
+
+
+def canon_rule(r):
+    """A rule's content as text, ignoring its ID and the order of and/or parts."""
+    return ("" if r[1] is None else canon(r[1])) + "=>" + canon(r[2])
 
 
 def content_diff(old, cand):
@@ -363,6 +393,43 @@ def main():
         print(f"  slowest solver call: {SLOWEST['ms']:.1f} ms (limit {Z3_TIMEOUT_MS} ms)")
         print()
 
+    # ---------- worked examples shown in prompts (not graded tasks) ----------
+    print("=== Worked examples (examples_A.txt / examples_B.json): must be correct, like the tasks ===")
+    ex_a = load_tasks_a(os.path.join(HERE, "examples_A.txt"))
+    ex_b_path = os.path.join(HERE, "examples_B.json")
+    ex_parsed = {}
+    for t in ex_a:
+        ex_parsed[t["id"]] = {"scope": A.parse_condition(t["scope"], FACTS),
+                              "old": A.parse_rules("\n".join(t["old"]), FACTS),
+                              "new": A.parse_rules("\n".join(t["new"]), FACTS), "t": t}
+    if "--write-examples-b" in sys.argv:
+        def rj(rules):
+            return [dict([("id", rid)] + ([("if", to_json(c))] if c else []) + [("then", to_json(th))])
+                    for rid, c, th in rules]
+        json.dump([{"id": eid, "kind": p["t"]["kind"], "family": p["t"]["family"], "amendment": p["t"]["amendment"],
+                    "scope": to_json(p["scope"]), "old": rj(p["old"]), "new": rj(p["new"])}
+                   for eid, p in ex_parsed.items()], open(ex_b_path, "w"), indent=2)
+        print("wrote examples_B.json")
+    ex_b = {e["id"]: e for e in json.load(open(ex_b_path))}
+    task_rules = {canon_rule(r) for p in parsed.values() for k in ("old", "new") for r in p[k]}
+    for eid, p in ex_parsed.items():
+        eb = ex_b[eid]
+        same = all(always(S.policy(p[k]) == S.policy(B.parse_rules(eb[k], FACTS_B))) for k in ("old", "new"))
+        same &= always(S.cond(p["scope"]) == S.cond(B.parse_condition(eb["scope"], FACTS_B)))
+        sc, po, pn = S.cond(p["scope"]), S.policy(p["old"]), S.policy(p["new"])
+        changes = holds_everywhere(z3.Implies(sc, po == pn))[0] == "counterexample"
+        outside = always(z3.Implies(z3.Not(sc), po == pn))
+        meetable = holds_everywhere(z3.Not(pn))[0] == "counterexample"
+        r = grade_answer(p["old"], p["new"], p["scope"], "\n".join(p["t"]["new"]), "A", lenient=False)
+        shared = [r_ for k in ("old", "new") for r_ in p[k] if canon_rule(r_) in task_rules]
+        ok = same and changes and outside and meetable and r["outcome"] == "pass" and not shared
+        total += 1
+        bad += not ok
+        print(f"  [{'OK' if ok else 'PROBLEM'}] {eid} ({p['t']['kind']}): A and B mean the same={same}, "
+              f"changes inside scope={changes}, unchanged outside={outside}, can be met={meetable}, "
+              f"its answer grades {r['outcome']}, rules shared with any task={len(shared)}")
+    print()
+
     # ---------- hostile / malformed answers: must score 0 without raising ----------
     print("=== Malformed answers (graded against T1; each must be parse_error, score 0, no crash) ===")
     t1 = parsed["T1"]
@@ -463,7 +530,8 @@ def main():
 
     worst = max(timing, key=timing.get)
     print(f"Slowest task: {worst} at {timing[worst]:.1f} ms per solver call (limit {Z3_TIMEOUT_MS} ms)")
-    print(f"{total} answers graded across {len(parsed)} tasks (plus malformed and timeout cases); problems: {bad}")
+    print(f"{total} answers graded across {len(parsed)} tasks and {len(ex_parsed)} worked examples "
+          f"(plus malformed and timeout cases); problems: {bad}")
     return 1 if bad else 0
 
 
