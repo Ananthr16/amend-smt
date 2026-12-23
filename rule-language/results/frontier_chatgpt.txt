@@ -1,0 +1,109 @@
+model: ChatGPT 6.3 Astra, Extra High (exact copy of each reply, one try per task)
+
+=== T1 A ===
+<rules>
+rule R1: training_months_ago <= 12
+rule R2: eye_protection != none
+rule R3: if is_corrosive then eye_protection == splash_goggles
+rule R4: if is_peroxide_former and container_opened then months_since_peroxide_test <= 3
+rule R5: if working_alone and (is_flammable or is_corrosive or is_toxic or is_peroxide_former) then supervisor_approval
+</rules>
+
+=== T2 A ===
+<rules>
+rule R1: training_months_ago <= 12
+rule R2: eye_protection != none
+rule R3: if is_toxic and quantity_ml > 10 then in_fume_hood
+rule R4: if is_flammable and not in_fume_hood then quantity_ml <= 4000
+rule R5: if working_alone and (is_flammable or is_corrosive or is_toxic or is_peroxide_former) then supervisor_approval
+</rules>
+
+=== T3 A ===
+<rules>
+rule R1: training_months_ago <= 12
+rule R2: eye_protection != none
+rule R3: if is_corrosive then eye_protection == splash_goggles
+rule R4: if is_toxic and quantity_ml > 10 then in_fume_hood
+rule R5: if is_peroxide_former and container_opened then months_since_peroxide_test <= 6
+</rules>
+
+=== T4 A ===
+<rules>
+rule R1: training_months_ago <= 12
+rule R2: eye_protection != none
+rule R3: if is_corrosive then eye_protection == splash_goggles
+rule R4: if is_toxic and quantity_ml > 10 then in_fume_hood
+rule R5: if working_alone and (is_flammable or is_corrosive or is_toxic or is_peroxide_former) then supervisor_approval
+</rules>
+
+=== T5 A ===
+<rules>
+rule R1: training_months_ago <= 12
+rule R2: eye_protection != none
+rule R3: if is_toxic and quantity_ml > 10 then in_fume_hood
+rule R5: if working_alone and (is_flammable or is_corrosive or is_toxic or is_peroxide_former) then supervisor_approval
+</rules>
+
+=== T6 A ===
+<rules>
+rule R1: training_months_ago <= 12
+rule R2: eye_protection != none
+rule R3: if is_toxic and quantity_ml > 10 then in_fume_hood
+rule R4: if working_alone and (is_flammable or is_corrosive or is_toxic or is_peroxide_former) then supervisor_approval
+rule R5: if after_hours and is_toxic and working_alone then supervisor_approval
+</rules>
+
+=== T7 A ===
+<rules>
+rule R1: training_months_ago <= 12
+rule R2: eye_protection != none
+rule R3: if (is_flammable or is_peroxide_former) and not in_fume_hood then quantity_ml <= 4000
+rule R4: if is_peroxide_former and container_opened then months_since_peroxide_test <= 6
+rule R5: if after_hours and (is_flammable or is_peroxide_former) then not working_alone
+</rules>
+
+=== T8 A ===
+<rules>
+rule R1: training_months_ago <= 12
+rule R2: eye_protection != none
+rule R3: if is_corrosive then eye_protection == splash_goggles
+rule R4: if is_toxic and quantity_ml > 10 then in_fume_hood
+rule R5: if working_alone and (is_flammable or is_corrosive or is_toxic or is_peroxide_former) then supervisor_approval
+</rules>
+
+=== H1 A ===
+<rules>
+rule R1: training_months_ago <= 12
+rule R2: eye_protection != none
+rule R3: if is_corrosive and quantity_ml > 50 then eye_protection == splash_goggles
+rule R4: if is_toxic and (quantity_ml > 10 or is_peroxide_former) then in_fume_hood
+rule R5: if is_flammable and not in_fume_hood then quantity_ml <= 4000
+rule R6: if is_peroxide_former and container_opened then months_since_peroxide_test <= 6
+rule R7: if working_alone and (is_flammable or is_corrosive or is_toxic or is_peroxide_former) then supervisor_approval
+rule R8: if after_hours and (is_toxic or is_corrosive) then not working_alone
+</rules>
+
+=== H2 A ===
+<rules>
+rule R1: training_months_ago <= 24 and (not (working_alone and after_hours) or training_months_ago <= 6)
+rule R2: eye_protection != none
+rule R3: if is_corrosive and quantity_ml > 50 then eye_protection == splash_goggles
+rule R4: if is_toxic and quantity_ml > 10 then in_fume_hood
+rule R5: if is_flammable and not in_fume_hood then quantity_ml <= 4000
+rule R6: if is_peroxide_former and container_opened then months_since_peroxide_test <= 6
+rule R7: if working_alone and (is_flammable or is_corrosive or is_toxic or is_peroxide_former) then supervisor_approval
+rule R8: if after_hours and (is_toxic or is_corrosive) then not working_alone
+</rules>
+
+=== H3 A ===
+<rules>
+rule R1: training_months_ago <= 12
+rule R2: eye_protection != none
+rule R3: if is_corrosive and quantity_ml > 50 then eye_protection == splash_goggles
+rule R4: if is_toxic and quantity_ml > 10 then in_fume_hood
+rule R5: if is_flammable and not in_fume_hood then quantity_ml <= 4000
+rule R6: if is_peroxide_former and container_opened then months_since_peroxide_test <= 6
+rule R7: if working_alone and (is_flammable or is_corrosive or is_toxic or is_peroxide_former) then supervisor_approval
+rule R8: if after_hours and (is_toxic or (is_corrosive and not in_fume_hood)) then not working_alone
+</rules>
+

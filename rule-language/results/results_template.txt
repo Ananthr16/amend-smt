@@ -1,0 +1,69 @@
+model: <write the model name here, e.g. frontier-model-x>
+# Paste each full model reply under its header. Leave a section empty to skip it.
+# To add more samples of the same prompt, repeat the header (e.g. a second '=== T1 A ===').
+
+=== T1 A ===
+
+
+=== T1 B ===
+
+
+=== T2 A ===
+
+
+=== T2 B ===
+
+
+=== T3 A ===
+
+
+=== T3 B ===
+
+
+=== T4 A ===
+
+
+=== T4 B ===
+
+
+=== T5 A ===
+
+
+=== T5 B ===
+
+
+=== T6 A ===
+
+
+=== T6 B ===
+
+
+=== T7 A ===
+
+
+=== T7 B ===
+
+
+=== T8 A ===
+
+
+=== T8 B ===
+
+
+=== H1 A ===
+
+
+=== H1 B ===
+
+
+=== H2 A ===
+
+
+=== H2 B ===
+
+
+=== H3 A ===
+
+
+=== H3 B ===
+
