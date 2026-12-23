@@ -28,3 +28,20 @@ Daily record of progress on AMEND-SMT. Newest entries at the bottom. Entries for
 - Requested the $500 funded project card in the team channel (waiting for a reply).
 - Created this repository, the README, the MIT license and this logbook.
 - Next: define the rule language and the grader; write 10 to 20 sample tasks in one domain (lab safety); run a frontier model and the small base model on them to see how hard they are.
+
+## 2026-12-18 to 2026-12-21 (backfilled on 2026-12-22; days not separately recorded)
+- Planned the next phase: rule language, sample tasks and baselines.
+- Spoke with professors about which kinds of tasks give a good learning signal for reinforcement learning (neither always solved nor always failed), to guide how I write and filter tasks.
+
+## 2026-12-20 (Sun)
+- Built the rule language: 13 facts, two notations (custom text and JSON), parsers and a shared translation to Z3.
+- Wrote 11 sample tasks in lab safety (8 basic, 3 hard) and the checker that grades answers with Z3: correct inside the amendment's scope, unchanged outside it.
+- Pushed the rule-language folder to the repo.
+- Posted a progress update in the team channel.
+
+## 2026-12-22 (Tue)
+- Hardened the parser and grader (input limits, solver timeout, harmless format variants) and built a test harness (105 checks, all passing). An independent check of the grader against Z3 over 49,500 evaluations found no mismatches.
+- Ran the base model (qwen3.5:4b, locally): 44% overall on the first prompts. Found the worked example was leaking into answers, rebuilt the prompts with three separate examples, and reran: 47% overall.
+- Ran a frontier model (ChatGPT 6.3 Astra, Extra High): 11 of 11 tasks pass, including the three the small model always fails. The tasks are solvable, and the grader accepted a correct answer written differently from mine.
+- Posted the baseline update in the team channel. Received the $500 funded project card.
+- Next: task generator, two held-out rule domains, small GRPO pilot on Qwen3.5-4B.
