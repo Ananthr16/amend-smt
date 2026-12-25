@@ -7,8 +7,12 @@ Makes:
   prompts/all_prompts.md                    all 22 prompts in one file, for copying
   results/results_template.txt              paste each model reply under its header, then run
                                             python grade_results.py results/<your file>.txt
+
+For generated tasks:  python export_prompts.py --tasks-file tasks_generated_lab_safety.jsonl
+Makes prompts/<file name>/G001_A.txt, ... with the same template and worked examples (Notation A
+only; add --notations A,B for both). Nothing else is touched.
 """
-import os
+import argparse, os
 import harness
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -25,7 +29,26 @@ def results_template():
     return "\n".join(lines)
 
 
+def export_generated(path, notations):
+    harness.load_tasks_file(path)
+    name = os.path.splitext(os.path.basename(path))[0]
+    pdir = os.path.join(HERE, "prompts", name)
+    os.makedirs(pdir, exist_ok=True)
+    for tid in harness.TASK_IDS:
+        for n in notations:
+            with open(os.path.join(pdir, f"{tid}_{n}.txt"), "w") as f:
+                f.write(harness.build_prompt(tid, n))
+    print(f"wrote {len(harness.TASK_IDS) * len(notations)} prompts ({harness.PROMPT_VERSION}, "
+          f"fingerprint {harness.prompt_set_hash()}) to prompts/{name}/")
+
+
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tasks-file")
+    ap.add_argument("--notations", default="A")
+    a = ap.parse_args()
+    if a.tasks_file:
+        return export_generated(a.tasks_file, a.notations.split(","))
     pdir, rdir = os.path.join(HERE, "prompts"), os.path.join(HERE, "results")
     os.makedirs(pdir, exist_ok=True)
     os.makedirs(rdir, exist_ok=True)

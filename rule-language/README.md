@@ -21,6 +21,34 @@ Last run (2026-12-22, prompts v2): 71 answers graded across 11 tasks and 3 worke
 | run_local.py | Sends every prompt to a local Ollama model (k samples, default 8, temperature 0.7), saves raw outputs as it goes, grades them and writes the report. Records when a reply was cut off at --max-tokens. Standard library only |
 | check_ollama.py | Preflight check to run before run_local.py: is Ollama answering, which models are installed, is yours one of them, and does one prompt (T1, Notation A) work. Every failure prints a next step. Standard library only |
 | test_harness.py, test_harness_output.txt | Tests the harness with known answers, malformed replies and a fake Ollama server (no real model needed) |
+| generator.py | Makes new tasks (old rules, amendment, scope, reference answer) from a structured spec and keeps only those that pass every fairness gate |
+| domain_lab_safety.py | Everything generator.py knows about lab safety: rule templates, number ranges and English wording. Marked split="train" |
+| tasks_generated_lab_safety.jsonl | 300 generated tasks (seed 20261224) |
+| tasks_generated_lab_safety_report.md | Counts per type, rejections per gate, 5 random tasks |
+| generator_easy.py | Easier variants of the 11 kinds the 4B model scored 0% to 25% on: 3 or 4 rules, a scope with at most 2 conditions, one short sentence. Same gates as generator.py |
+| tasks_generated_lab_safety_easy.jsonl, ..._easy_report.md | 99 easy tasks (EZ001 to EZ099, 9 per kind, seed 20261225), and counts per kind and per gate |
+| generator_nochange.py | Tasks where the amendment says something the rules already require, so the right answer is the old rules. Has its own gate list |
+| tasks_generated_lab_safety_nochange.jsonl, ..._nochange_report.md | 30 no-change tasks (NC001 to NC030, seed 20261226), and counts per form and per gate |
+| make_spot_check.py | Writes the three spot-check files below, after checking that the 4B model really failed those tasks 8 out of 8 times |
+| spot_check_prompts.md, spot_check_tasks.jsonl, results/spot_check_replies_template.txt | 12 of the 300 tasks to paste into another model by hand, their task lines for grading (these contain the answers), and a file to paste the replies into |
+| test_generator.py, test_generator_output.txt | Tests for the three generators, their gates, all the task files and the spot-check files |
+
+## Generated tasks: how to run
+
+```
+python generator.py                                                       # remakes the 300 tasks (about a minute)
+python test_generator.py                                                  # add --full to also check the file is reproducible
+python export_prompts.py --tasks-file tasks_generated_lab_safety.jsonl    # writes prompts/tasks_generated_lab_safety/
+python run_local.py qwen3.5:4b --notations A --think off --tasks-file tasks_generated_lab_safety.jsonl --per-kind 4
+```
+
+run_local.py builds the prompts itself, so the export step is only needed for reading or pasting them. The easy and no-change files work the same way: pass them to `--tasks-file`. To remake them, run `python generator_easy.py` and `python generator_nochange.py` (under a minute each).
+
+Spot check: `cp results/spot_check_replies_template.txt results/spot_check_replies.txt`, paste the replies in, then `python grade_results.py results/spot_check_replies.txt --tasks-file spot_check_tasks.jsonl`.
+
+`--per-kind 4` runs 60 tasks (4 of each kind); leave it out to run all 300. Generated tasks use the v2 prompt and the worked examples E1 to E3.
+
+generator.py loads a domain only for the purpose its split allows: `train` for lab safety, `heldout_eval` for held-out domains (none exist yet).
 
 ## Baseline harness: how to run
 

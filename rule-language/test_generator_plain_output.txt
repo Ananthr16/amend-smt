@@ -1,0 +1,33 @@
+=== 1. Nothing earlier has changed ===
+  [ok] the 9 task, report, spot-check and grader files are byte for byte the same []
+
+=== 2. The plain add_rule tasks ===
+  [ok] 15 tasks (PL001 to PL015), and all 458 ids are different
+  [ok] rule counts are mixed: {3: 4, 4: 4, 5: 4, 6: 3}
+  [ok] worked examples are split evenly: {'E1': 8, 'E2': 7} (E3 is an add_rule example, so the worked-example gate rules it out)
+  [ok] no edit repeats another plain task, the 300, the easy tasks or the hand-written ones
+  [ok] no sentence announces a change []
+  [ok] for comparison: all 45 add_rule tasks in the 300 do announce it
+  [ok] 6 of them use the no-change tasks' own sentence shapes
+  [ok] one sentence each
+  [ok] the English states every number, mentions every fact, and is tidy 
+  [ok] second opinion: old and new differ in the scope and nowhere else (22500 situations)
+  [ok] reference answers pass; unchanged rules fail
+  [ok] every reference answer is the old rules plus one new rule
+  [ok] no current rule sets the same requirement for the same hazard, so the sentence can't be read as changing one []
+  [ok] every task passes the gates again with fresh random wrong answers []
+  [ok] regenerating the file gives the same bytes
+  [ok] prompts show no answer, and every worked example is allowed
+
+
+=== 3. The no-change check ===
+  [ok] its judge of 'same behavior' gets 6 known cases right []
+  [ok] a grader that passes everything is caught on every behavior-changing edit
+  [ok] a grader that fails everything is caught on the redundant rule and every harmless edit
+  [ok] a task whose amendment is not redundant is caught
+  [ok] adding the amendment as an extra rule passes in all 30 tasks
+  [ok] 4300 behavior-changing edits all fail, 130 harmless ones all pass
+  [ok] every task was tested with a deleted rule, a changed number, a removed and an added condition, and an added rule
+  [ok] the saved report matches this run
+
+ALL PLAIN-TASK AND NO-CHANGE CHECKS PASSED

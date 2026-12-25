@@ -24,6 +24,7 @@ EXAMPLES_B = {t["id"]: t for t in json.load(open(os.path.join(HERE, "examples_B.
 SOURCES_A = {**TASKS_A, **EXAMPLES_A}          # anything a prompt can show as its example
 SOURCES_B = {**TASKS_B, **EXAMPLES_B}
 TASK_IDS = list(TASKS_A)
+HANDWRITTEN_IDS = tuple(TASK_IDS)              # TASK_IDS changes if load_tasks_file() is used; this doesn't
 EXAMPLE_IDS = list(EXAMPLES_A)
 NOTATIONS = ("A", "B")
 PROMPT_VERSION = "v2"
@@ -106,6 +107,24 @@ EXAMPLE_FOR = assign_examples(TASK_IDS, EXAMPLE_IDS)
 
 def example_task_for(task_id):
     return EXAMPLE_FOR[task_id]
+
+
+def load_tasks_file(path):
+    """Switch this module from the 11 hand-written tasks to the tasks in a generator.py
+    .jsonl file. The prompt template, the examples and the grading stay the same."""
+    tasks = [json.loads(l) for l in open(path, encoding="utf-8") if l.strip()]
+    if not tasks or len({t["id"] for t in tasks}) != len(tasks):
+        raise ValueError(f"{path}: no tasks, or repeated ids")
+    as_json = lambda ls: [dict([("id", rid)] + ([("if", check.to_json(c))] if c else []) + [("then", check.to_json(th))])
+                          for rid, c, th in check.A.parse_rules("\n".join(ls), check.FACTS)]
+    for d in (TASKS_A, TASKS_B, EXAMPLE_FOR, _RULESETS, _PARSED):
+        d.clear()
+    for t in tasks:
+        TASKS_A[t["id"]] = SOURCES_A[t["id"]] = t
+        TASKS_B[t["id"]] = SOURCES_B[t["id"]] = {**t, "old": as_json(t["old"]), "new": as_json(t["new"])}
+        EXAMPLE_FOR[t["id"]] = t["example"]
+    TASK_IDS[:] = [t["id"] for t in tasks]
+    return tasks
 
 
 # ---------------------------------------------------------------- notation pieces
@@ -340,4 +359,13 @@ def report(records):
                 cp = sum(rows[k]["copied"] for k in ks)
                 out.append(f"| {notation} | {mode} | {n} | {pct(pe, n)} | {pct(ps, n)} | {cp} | {ap} / {af} |")
         out.append("")
+        if TASK_IDS != list(HANDWRITTEN_IDS):          # generated tasks: hundreds of rows, so also sum by kind
+            out += ["| Notation | Mode | Kind of change | Tasks | Samples | Parse errors | Pass |", "|---|---|---|---|---|---|---|"]
+            for notation, mode in sorted({k[1:3] for k in keys}):
+                for kind in sorted({TASKS_A[k[3]]["kind"] for k in keys}):
+                    cs = [rows[k] for k in keys if k[1:3] == (notation, mode) and TASKS_A[k[3]]["kind"] == kind]
+                    n = sum(c["n"] for c in cs)
+                    out.append(f"| {notation} | {mode} | {kind} | {len(cs)} | {n} | "
+                               f"{pct(sum(c['parse_error'] for c in cs), n)} | {pct(sum(c['pass'] for c in cs), n)} |")
+            out.append("")
     return "\n".join(out)

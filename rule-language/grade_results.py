@@ -1,6 +1,7 @@
 """Grade model replies and print the report.
 
 Run:  python grade_results.py results/my_model.txt [more files ...] [--out results/report.md]
+      add --tasks-file tasks_generated_lab_safety.jsonl for answers to generated tasks
 Accepts:
   .txt  the filled-in results template (from export_prompts.py), for manual runs
   .json the raw-output file written by run_local.py
@@ -67,6 +68,10 @@ def main(argv):
     if "--out" in argv:
         i = argv.index("--out")
         out = argv[i + 1]
+        argv = argv[:i] + argv[i + 2:]
+    if "--tasks-file" in argv:
+        i = argv.index("--tasks-file")
+        harness.load_tasks_file(argv[i + 1])
         argv = argv[:i] + argv[i + 2:]
     if not argv:
         sys.exit(__doc__)

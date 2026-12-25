@@ -37,7 +37,7 @@ amendment: Toxic chemicals may now be handled outside a fume hood when the amoun
       inside-scope counterexample: is_toxic=True, quantity_ml=10, eye_protection=safety_glasses, working_alone=True, supervisor_approval=True  (all other facts false or 0)
   [FAIL] WRONG outside scope: exception up to 100 mL  -> IN=proved OUT=counterexample B-verdict=fail (rules vs old, by content: -1 +1) (as expected)
       outside-scope counterexample: is_toxic=True, quantity_ml=11, eye_protection=safety_glasses  (all other facts false or 0)
-  slowest solver call: 1.5 ms (limit 5000 ms)
+  slowest solver call: 1.9 ms (limit 5000 ms)
 
 === T3 [basic] (remove_exception) ===
 amendment: Splash goggles are now required for all work with corrosives, whatever the amount. The small-quantity exception is withdrawn.
@@ -49,7 +49,7 @@ amendment: Splash goggles are now required for all work with corrosives, whateve
   [FAIL] WRONG outside scope: also removed the toxic small-quantity exception  -> IN=counterexample OUT=counterexample B-verdict=fail (rules vs old, by content: -2 +2) (as expected)
       inside-scope counterexample: is_corrosive=True, is_toxic=True, eye_protection=splash_goggles, container_opened=True  (all other facts false or 0)
       outside-scope counterexample: is_toxic=True, eye_protection=safety_glasses, container_opened=True  (all other facts false or 0)
-  slowest solver call: 1.2 ms (limit 5000 ms)
+  slowest solver call: 1.9 ms (limit 5000 ms)
 
 === T4 [basic] (add_rule) ===
 amendment: New rule: anyone working alone with a hazardous chemical (one that is flammable, corrosive, toxic, or a peroxide former) needs prior approval from their supervisor.
@@ -61,7 +61,7 @@ amendment: New rule: anyone working alone with a hazardous chemical (one that is
       inside-scope counterexample: is_peroxide_former=True, eye_protection=safety_glasses, working_alone=True  (all other facts false or 0)
   [FAIL] WRONG outside scope: approval even with no hazardous chemical  -> IN=proved OUT=counterexample B-verdict=fail (rules vs old, by content: -0 +1) (as expected)
       outside-scope counterexample: eye_protection=safety_glasses, working_alone=True  (all other facts false or 0)
-  slowest solver call: 1.1 ms (limit 5000 ms)
+  slowest solver call: 1.8 ms (limit 5000 ms)
 
 === T5 [basic] (delete_rule) ===
 amendment: The 4-litre limit on flammable liquids at the open bench is removed from this policy; bench quantities are now covered by the building's fire-code plan.
@@ -73,7 +73,7 @@ amendment: The 4-litre limit on flammable liquids at the open bench is removed f
   [FAIL] WRONG rule deleted: removed the toxic fume-hood rule instead  -> IN=counterexample OUT=counterexample B-verdict=fail (rules vs old, by content: -1 +0) (as expected)
       inside-scope counterexample: is_flammable=True, quantity_ml=4001, eye_protection=safety_glasses, working_alone=True, supervisor_approval=True  (all other facts false or 0)
       outside-scope counterexample: is_toxic=True, quantity_ml=11, eye_protection=safety_glasses  (all other facts false or 0)
-  slowest solver call: 1.3 ms (limit 5000 ms)
+  slowest solver call: 1.9 ms (limit 5000 ms)
 
 === T6 [basic] (change_with_interaction) ===
 amendment: Researchers may now work alone after hours with toxic chemicals, provided their supervisor has approved it.
@@ -85,7 +85,7 @@ amendment: Researchers may now work alone after hours with toxic chemicals, prov
       inside-scope counterexample: is_toxic=True, in_fume_hood=True, eye_protection=safety_glasses, working_alone=True, after_hours=True, supervisor_approval=True  (all other facts false or 0)
   [FAIL] WRONG outside scope: edited R4 instead, dropping the approval need after hours  -> IN=proved OUT=counterexample B-verdict=fail (rules vs old, by content: -2 +1) (as expected)
       outside-scope counterexample: is_toxic=True, in_fume_hood=True, eye_protection=safety_glasses, working_alone=True, after_hours=True  (all other facts false or 0)
-  slowest solver call: 1.1 ms (limit 5000 ms)
+  slowest solver call: 1.9 ms (limit 5000 ms)
 
 === T7 [basic] (cross_cutting_extension) ===
 amendment: Every rule that currently applies to flammable chemicals now also applies to peroxide-forming chemicals, whether or not they are flammable. Nothing else changes.
@@ -99,7 +99,7 @@ amendment: Every rule that currently applies to flammable chemicals now also app
       inside-scope counterexample: is_peroxide_former=True, eye_protection=safety_glasses, working_alone=True, after_hours=True, container_opened=True  (all other facts false or 0)
   [FAIL] WRONG dropped rule: peroxide test rule deleted as 'now covered'  -> IN=counterexample OUT=proved B-verdict=fail (rules vs old, by content: -3 +2) (as expected)
       inside-scope counterexample: is_peroxide_former=True, in_fume_hood=True, eye_protection=safety_glasses, after_hours=True, container_opened=True, months_since_peroxide_test=7  (all other facts false or 0)
-  slowest solver call: 1.1 ms (limit 5000 ms)
+  slowest solver call: 2.1 ms (limit 5000 ms)
 
 === T8 [basic] (no_change) ===
 amendment: Eye protection must be worn whenever corrosive chemicals are handled.
@@ -111,7 +111,7 @@ amendment: Eye protection must be worn whenever corrosive chemicals are handled.
       inside-scope counterexample: is_corrosive=True, eye_protection=safety_glasses, working_alone=True, supervisor_approval=True  (all other facts false or 0)
   [FAIL] WRONG over-edit: corrosives now require safety glasses  -> IN=counterexample OUT=proved B-verdict=fail (rules vs old, by content: -1 +1) (as expected)
       inside-scope counterexample: is_corrosive=True, eye_protection=splash_goggles, working_alone=True, supervisor_approval=True  (all other facts false or 0)
-  slowest solver call: 1.4 ms (limit 5000 ms)
+  slowest solver call: 2.0 ms (limit 5000 ms)
 
 === H1 [hard] (exception_to_exception) ===
 amendment: The small-quantity fume-hood exception for toxic chemicals no longer applies if the chemical is also a peroxide former.
@@ -124,7 +124,7 @@ amendment: The small-quantity fume-hood exception for toxic chemicals no longer 
       outside-scope counterexample: is_toxic=True, is_peroxide_former=True, quantity_ml=11, eye_protection=safety_glasses  (all other facts false or 0)
   [FAIL] WRONG outside scope: small-quantity exception dropped for all toxics  -> IN=proved OUT=counterexample B-verdict=fail (rules vs old, by content: -1 +1) (as expected)
       outside-scope counterexample: is_toxic=True, eye_protection=safety_glasses  (all other facts false or 0)
-  slowest solver call: 1.6 ms (limit 5000 ms)
+  slowest solver call: 2.2 ms (limit 5000 ms)
 
 === H2 [hard] (two_coordinated_changes) ===
 amendment: Safety training now only needs renewing every 24 months, except that anyone working alone after hours must have trained within the last 6 months.
@@ -138,7 +138,7 @@ amendment: Safety training now only needs renewing every 24 months, except that 
       outside-scope counterexample: eye_protection=safety_glasses, working_alone=True, training_months_ago=7  (all other facts false or 0)
   [FAIL] WRONG value: 6-month rule written as < 6  -> IN=proved OUT=counterexample B-verdict=fail (rules vs old, by content: -1 +2) (as expected)
       outside-scope counterexample: eye_protection=safety_glasses, working_alone=True, after_hours=True, training_months_ago=6  (all other facts false or 0)
-  slowest solver call: 1.3 ms (limit 5000 ms)
+  slowest solver call: 2.3 ms (limit 5000 ms)
 
 === H3 [hard] (narrow_relaxation_with_overlap) ===
 amendment: The rule against working alone after hours no longer applies to corrosive work done inside a fume hood. It still applies to anything toxic.
@@ -151,7 +151,7 @@ amendment: The rule against working alone after hours no longer applies to corro
       outside-scope counterexample: is_toxic=True, in_fume_hood=True, eye_protection=safety_glasses, working_alone=True, after_hours=True, supervisor_approval=True  (all other facts false or 0)
   [FAIL] WRONG interaction: also dropped supervisor approval for that case  -> IN=counterexample OUT=proved B-verdict=fail (rules vs old, by content: -2 +2) (as expected)
       inside-scope counterexample: is_corrosive=True, is_peroxide_former=True, in_fume_hood=True, eye_protection=safety_glasses, working_alone=True, after_hours=True, container_opened=True  (all other facts false or 0)
-  slowest solver call: 1.7 ms (limit 5000 ms)
+  slowest solver call: 2.1 ms (limit 5000 ms)
 
 === Worked examples (examples_A.txt / examples_B.json): must be correct, like the tasks ===
   [OK] E1 (change_number): A and B mean the same=True, changes inside scope=True, unchanged outside=True, can be met=True, its answer grades pass, rules shared with any task=0
@@ -189,5 +189,5 @@ amendment: The rule against working alone after hours no longer applies to corro
 === Solver timeout handling ===
   [COULD_NOT_VERIFY] nonlinear formula with a 500 ms limit -> IN=unknown OUT=unknown (as expected)
 
-Slowest task: T1 at 1.8 ms per solver call (limit 5000 ms)
+Slowest task: H2 at 2.3 ms per solver call (limit 5000 ms)
 71 answers graded across 11 tasks and 3 worked examples (plus malformed and timeout cases); problems: 0

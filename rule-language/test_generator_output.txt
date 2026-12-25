@@ -1,0 +1,141 @@
+=== 1. The task file ===
+  [ok] 300 tasks with 300 different ids
+  [ok] the mix is the planned one: {'change_exception': 55, 'add_exception': 45, 'delete_rule': 45, 'precedence': 30, 'interaction': 50, 'add_rule': 45, 'change_number': 30}
+  [ok] every task starts with 4 to 8 rules
+  [ok] no two tasks make the same edit, even ignoring numbers
+  [ok] no task makes the same edit as T1-T8, H1-H3 or E1-E3
+  [ok] 295 different amendment sentences
+  [ok] all 300 stored reference answers pass in strict mode
+  [ok] all 300 unchanged rule sets fail
+
+=== 2. Second opinion: independent evaluator on random situations ===
+  [ok] old and new rules never differ outside the scope (450000 situations)
+  [ok] a real difference inside the scope was found by sampling in 300 of 300 tasks (the solver proved it for all; sampling can miss narrow ones: [])
+  [ok] evaluator and solver translation agree on 1800 task/situation pairs (old, new and scope)
+
+=== 3. The English ===
+  [ok] every new number is stated, and no number is stated that isn't in the edited rules []
+  [ok] every fact the edit brings in is mentioned []
+  [ok] sentences are clean: capital, full stop, no code words, no symbols []
+  [ok] rules with the same requirement always name different hazards, so 'the X rule for Y' fits one rule []
+
+=== 4. Planted faults: each gate catches its own ===
+  [ok] a sound task passes every gate
+  [ok] reference: catches an answer that changes something outside the scope
+  [ok] scope: catches an impossible scope
+  [ok] scope: catches a scope that is everything
+  [ok] scope, wrong_unchanged: catch an amendment that changes nothing
+  [ok] no_dead_end: catches rules that leave corrosive work impossible
+  [ok] wrong_everywhere: catches a 'wrong' answer that is in fact right
+  [ok] wrong_partial: its automatic split catches an exception mostly blocked by other rules
+  [ok] wrong_partial: catches a 'wrong' answer that is in fact right
+  [ok] wrong_off_by_one: catches a number hidden behind another rule
+  [ok] right_rewrites: catches a grader that rejects double negation
+  [ok] right_formats: catches a grader that rejects && and ||
+  [ok] worked_example: catches a task that overlaps with every example
+  [ok] duplicate: other numbers, order and neighbouring rules still count as the same edit (this one is T2's)
+
+=== 5. Rewrites and formats on real tasks (every 5th task) ===
+  [ok] all pass: {'reordered and renumbered': 60, 'one rule split in two': 60, "one rule split in two at its 'or'": 21, 'two rules merged into one': 60, 'double negation': 60, 'contrapositive': 59, "written as 'or' with no 'if'": 59, 'True/False': 60, 'quoted option': 60, 'trailing period': 60, '&& and ||': 60, 'uppercase AND/OR/NOT': 60, 'code fence': 60} []
+
+=== 6. Held-out split ===
+  [ok] a held-out domain can't be loaded for training
+  [ok] the training domain can't be loaded as a held-out one
+  [ok] held-out evaluation loads it; unknown names are refused
+  [ok] every generated task is marked split=train
+
+=== 7. Reproducible ===
+  [ok] 15 tasks made with 1 process and with 4 are identical
+  [ok] another seed gives other tasks
+  [ok] regenerating all 300 gives the same file, byte for byte
+
+=== 8. Prompts ===
+  [ok] prompts for the 11 hand-written tasks are unchanged (fingerprint 794e1325)
+  [ok] no prompt shows a changed rule, the scope, the kind or anything about grading []
+  [ok] same facts, language and instructions text as the v2 prompts
+  [ok] every worked example obeys the v2 overlap and different-kind rules
+  [ok] the reference answers also pass in Notation B (every 10th task)
+
+=== 9. run_local.py on generated tasks (fake Ollama server) ===
+  [ok] --per-kind 2 with k=2 runs 2 tasks of each of the 15 kinds, twice
+  [ok] right replies pass, unchanged replies fail
+  [ok] the report adds up pass rates by kind of change
+  [ok] grade_results.py reads the file back
+
+=== 10. The hand-written tasks under the automatic gates (information only) ===
+  T1: passes
+  T2: passes
+  T3: passes
+  T4: passes
+  T5: passes
+  T6: passes
+  T7: passes
+  T8: scope (nothing changes inside the scope); wrong_unchanged (old rules: pass); wrong_partial (the change made only when after_hours: pass)
+  H1: passes
+  H2: passes
+  H3: wrong_partial (the change made only when supervisor_approval: pass)
+
+ALL GENERATOR CHECKS PASSED
+
+=== 11. The original 300 are untouched, and nothing collides ===
+  [ok] tasks_generated_lab_safety.jsonl is the exact file the 4B run used
+  [ok] all 443 ids are different (G, EZ, NC, and the hand-written T, H, E)
+  [ok] no easy task repeats an edit of the 300, the hand-written tasks or another easy task
+  [ok] no two no-change tasks say the same thing about the same rule, and none repeats T8
+  [ok] regenerating tasks_generated_lab_safety_easy.jsonl gives the same file, byte for byte
+  [ok] regenerating tasks_generated_lab_safety_nochange.jsonl gives the same file, byte for byte
+
+=== 12. The easy tasks ===
+  [ok] 99 tasks, 9 of each of the 11 hard kinds, all tier easy
+  [ok] 3 or 4 rules each
+  [ok] at most 3 facts per rule (4 in the kinds that need two hazards and an exemption)
+  [ok] at most 2 conditions in the scope
+  [ok] one sentence per amendment
+  [ok] exactly 1 other rule overlaps the changed ones (0 for two_coordinated_changes)
+  [ok] second opinion: old and new never differ outside the scope, and Z3's translation agrees (148500 situations)
+  [ok] second opinion: a real difference inside the scope found in 99 of 99 []
+  [ok] every reference answer passes in strict mode, and every unchanged rule set fails
+  [ok] the English states every new number, mentions every new fact, and is tidy 
+  [ok] the rule an amendment names is the only one that fits the name []
+  [ok] 'every rule for X' is exactly the rules that change []
+  [ok] every 4th task passes generator.py's gates again with fresh random wrong answers []
+  [ok] prompts show no answer, and every worked example is allowed
+
+=== 13. The no-change tasks ===
+  [ok] 30 tasks: 8 with 3 rules, 8 with 4, 7 with 5, 7 with 6
+  [ok] every reference answer is the old rules exactly
+  [ok] second opinion: whenever the old rules hold, the amendment's statement holds too (120000 situations)
+  [ok] second opinion: the case the amendment describes really comes up in 30 of 30 []
+  [ok] wrong answers fail {'added_rule': 134, 'deleted_rule': 133, 'condition': 1188, 'number': 130, 'replaced_rule': 20}, right ones pass {'rewrites': 226, 'formats': 180} []
+  [ok] the English matches the statement's numbers and facts, and never says now, only, new or instead []
+  [ok] prompts give nothing away, and every worked example is allowed
+
+=== 14. Planted faults: each no-change gate catches its own ===
+  [ok] a sound task passes every gate
+  [ok] reference: catches an answer that isn't the old rules exactly
+  [ok] reference: even reordering the stored answer is caught
+  [ok] implied: catches a statement the rules don't already cover
+  [ok] implied: catches a limit that is 1 lower than the rule's
+  [ok] statement: catches one that is always true
+  [ok] statement: catches a case the rules already forbid
+  [ok] no_dead_end: catches rules that leave flammable work impossible
+  [ok] wrong_added_rule: catches a tighter rule that would change nothing
+  [ok] wrong_deleted_rule: catches a rule that could be deleted unnoticed
+  [ok] wrong_number: catches a number hidden behind another rule
+  [ok] wrong_number: catches rules with no number to change
+  [ok] wrong_condition: catches a condition that could be dropped unnoticed
+  [ok] wrong_replaced_rule: catches a rule that could be narrowed to the statement unnoticed
+  [ok] right_rewrites: catches a grader that rejects 'not (not'
+  [ok] right_formats: catches a grader that rejects '&&'
+  worked examples still allowed next to look-alike rules: ['E2']
+  [ok] duplicate: T8 with other rules around it still counts as T8
+
+=== 15. The spot-check files ===
+  [ok] 12 tasks, each line copied unchanged from the 300
+  [ok] 2 or 3 of each of the five 0% kinds: {'remove_exception': 2, 'two_coordinated_changes': 2, 'cross_cutting_extension': 2, 'overlap_relaxation': 3, 'hazard_overrides_exemption': 3}
+  [ok] all 96 of the 4B model's answers to them fail (8 per task)
+  [ok] the pasted prompts are the ones the 4B model got
+  [ok] no prompt shows an answer, and the file never names a task's kind
+  [ok] a filled-in replies file is read, right answers pass and unchanged ones fail
+
+ALL GENERATOR CHECKS PASSED

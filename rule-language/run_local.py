@@ -9,9 +9,12 @@ Options:
   --max-tokens N     cap on generated tokens per sample (default 4096; thinking models need room)
   --think on|off     ask a thinking model to think or not; leave out to use the model's default
   --tasks T1,H2      only these tasks (default all 11)
+  --tasks-file FILE  run the tasks in a generator.py .jsonl file instead of the 11 hand-written ones
+  --per-kind N       with --tasks-file: only the first N tasks of each kind of change
   --notations A,B    default both
   --host URL         default http://localhost:11434
   --out FILE         default results/<model>_k<K>_t<T>_think-<on|off|default>_p<prompt fingerprint>.json
+                     (with --tasks-file, the task file's name is part of it too)
   --timeout SEC      per request (default 600)
 Every sample is saved as soon as it arrives, so an interrupted run can be resumed
 by running the same command again: samples already in the file are skipped.
@@ -47,14 +50,24 @@ def main(argv=None):
     ap.add_argument("--temperature", type=float, default=0.7)
     ap.add_argument("--max-tokens", type=int, default=4096)
     ap.add_argument("--think", choices=["on", "off"])
-    ap.add_argument("--tasks", default=",".join(harness.TASK_IDS))
+    ap.add_argument("--tasks", help="default: all")
+    ap.add_argument("--tasks-file")
+    ap.add_argument("--per-kind", type=int)
     ap.add_argument("--notations", default="A,B")
     ap.add_argument("--host", default="http://localhost:11434")
     ap.add_argument("--out")
     ap.add_argument("--timeout", type=float, default=600)
     a = ap.parse_args(argv)
 
-    tasks = [t.strip() for t in a.tasks.split(",") if t.strip()]
+    if a.tasks_file:
+        harness.load_tasks_file(a.tasks_file)
+    tasks = [t.strip() for t in a.tasks.split(",") if t.strip()] if a.tasks else list(harness.TASK_IDS)
+    if a.per_kind:
+        by_kind = {}
+        for t in tasks:
+            by_kind.setdefault(harness.TASKS_A[t]["kind"], []).append(t)
+        chosen = {t for ts in by_kind.values() for t in ts[:a.per_kind]}
+        tasks = [t for t in tasks if t in chosen]
     notations = [n.strip() for n in a.notations.split(",") if n.strip()]
     bad = [t for t in tasks if t not in harness.TASK_IDS] + [n for n in notations if n not in harness.NOTATIONS]
     if bad:
@@ -65,6 +78,8 @@ def main(argv=None):
     # name, so a run never "resumes" a file made with other settings or other prompts.
     pset = harness.prompt_set_hash()
     stem = f"{safe}_k{a.k}_t{a.temperature}_think-{a.think or 'default'}"
+    if a.tasks_file:
+        stem += "_" + os.path.splitext(os.path.basename(a.tasks_file))[0]
     out = a.out or os.path.join(HERE, "results", f"{stem}_p{pset}.json")
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     legacy = os.path.join(HERE, "results", stem + ".json")
