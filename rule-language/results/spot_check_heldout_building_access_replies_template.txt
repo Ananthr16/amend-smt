@@ -1,0 +1,38 @@
+model: <write the model name here>
+# Paste each full model reply under its header. Leave a section empty to skip it.
+
+=== BA007 A ===
+
+
+=== BA011 A ===
+
+
+=== BA026 A ===
+
+
+=== BA037 A ===
+
+
+=== BA053 A ===
+
+
+=== BA066 A ===
+
+
+=== BA070 A ===
+
+
+=== BA079 A ===
+
+
+=== BA087 A ===
+
+
+=== BA109 A ===
+
+
+=== BA115 A ===
+
+
+=== BA129 A ===
+

@@ -1,0 +1,38 @@
+model: <write the model name here>
+# Paste each full model reply under its header. Leave a section empty to skip it.
+
+=== XP010 A ===
+
+
+=== XP019 A ===
+
+
+=== XP044 A ===
+
+
+=== XP060 A ===
+
+
+=== XP063 A ===
+
+
+=== XP067 A ===
+
+
+=== XP101 A ===
+
+
+=== XP103 A ===
+
+
+=== XP113 A ===
+
+
+=== XP135 A ===
+
+
+=== XP138 A ===
+
+
+=== XP147 A ===
+
