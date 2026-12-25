@@ -45,3 +45,11 @@ Daily record of progress on AMEND-SMT. Newest entries at the bottom. Entries for
 - Ran a frontier model (ChatGPT 6.3 Astra, Extra High): 11 of 11 tasks pass, including the three the small model always fails. The tasks are solvable, and the grader accepted a correct answer written differently from mine.
 - Posted the baseline update in the team channel. Received the $500 funded project card.
 - Next: task generator, two held-out rule domains, small GRPO pilot on Qwen3.5-4B.
+
+## 2026-12-23 to 2026-12-24 (written on 2026-12-24; days not separately recorded)
+- Built the task generator for lab safety: each task comes from one structured spec, so the English amendment, the scope and the reference answer all agree. Fifteen task kinds, 300 tasks.
+- Added fairness checks, following Ivan's reply that tasks must have no false positives or false negatives: the reference answer must pass; near-miss wrong answers (unchanged rules, wrong everywhere, wrong in part, off by one) must fail; equivalent rewrites and harmless format variants must pass. Candidates that fail any check are dropped.
+- Added three more sets: 99 easier tasks (3 to 4 rules), 30 no-change tasks (the amendment is already implied, the right answer is the old rules) and 15 plain add-a-rule tasks.
+- Ran the base model (qwen3.5:4b, 8 samples per task). First 60 original tasks: 21% overall, 15 of 60 tasks mixed (sometimes right, sometimes wrong), 38 always failed. Easy set: 39%, 35 of 99 mixed. Plain add-rule: 46%. No-change: 86% (free points, so keep them to about 10% of the mix).
+- Frontier model spot check on 12 tasks the small model always failed: 12 of 12 pass, so the tasks are solvable and the grader accepts correct answers.
+- Next: two held-out rule domains, then a small GRPO pilot on Qwen3.5-4B.
