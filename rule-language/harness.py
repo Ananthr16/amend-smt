@@ -109,14 +109,61 @@ def example_task_for(task_id):
     return EXAMPLE_FOR[task_id]
 
 
+# ---------------------------------------------------------------- which rule domain is in use
+# Lab safety is the default. Another domain brings its own facts, worked examples and first
+# prompt lines. The grader's code is the same for all; it is only pointed at other facts.
+LAB = {"facts_file": os.path.join(HERE, "facts_A.txt"), "facts_json": os.path.join(HERE, "facts.json"),
+       "facts": check.FACTS, "facts_b": check.FACTS_B, "solver": check.S, "wording": ()}
+DOMAIN_IN_USE = dict(LAB)
+_LOADED = {os.path.realpath(LAB["facts_file"]): dict(LAB, examples_a=dict(EXAMPLES_A), examples_b=dict(EXAMPLES_B))}
+
+
+def use_domain(dom):
+    """Point the grader and the prompts at a domain's facts. dom: a generator.Domain. Does nothing
+    if its facts are already in use."""
+    key = os.path.realpath(dom.facts_file)
+    if key == os.path.realpath(DOMAIN_IN_USE["facts_file"]):
+        return
+    if key not in _LOADED:
+        facts = check.A.parse_facts(open(dom.facts_file, encoding="utf-8").read())
+        facts_b = json.load(open(dom.facts_json, encoding="utf-8"))
+        if facts != facts_b:
+            raise ValueError(f"{dom.name}: the two facts files differ")
+        examples = {t["id"]: t for t in check.load_tasks_a(dom.examples_file)}
+        in_b = {i: {**t, **{w: _rules_as_json(t[w], facts) for w in ("old", "new")}} for i, t in examples.items()}
+        _LOADED[key] = {"facts_file": dom.facts_file, "facts_json": dom.facts_json, "facts": facts, "facts_b": facts_b,
+                        "solver": check.Situation(facts), "wording": dom.prompt_wording,
+                        "examples_a": examples, "examples_b": in_b}
+    now = _LOADED[key]
+    DOMAIN_IN_USE.update(now)
+    check.FACTS, check.FACTS_B, check.S = now["facts"], now["facts_b"], now["solver"]
+    for sources, examples in ((SOURCES_A, now["examples_a"]), (SOURCES_B, now["examples_b"])):
+        for i in EXAMPLE_IDS:
+            sources.pop(i, None)
+        sources.update(examples)
+    EXAMPLE_IDS[:] = list(now["examples_a"])
+    _RULESETS.clear()
+    _PARSED.clear()
+
+
+def _rules_as_json(ls, facts):
+    return [dict([("id", rid)] + ([("if", check.to_json(c))] if c else []) + [("then", check.to_json(th))])
+            for rid, c, th in check.A.parse_rules("\n".join(ls), facts)]
+
+
 def load_tasks_file(path):
     """Switch this module from the 11 hand-written tasks to the tasks in a generator.py
-    .jsonl file. The prompt template, the examples and the grading stay the same."""
+    .jsonl file. The prompt template and the grading stay the same; the facts and worked
+    examples are those of the file's domain. A file may hold one domain and one split only."""
     tasks = [json.loads(l) for l in open(path, encoding="utf-8") if l.strip()]
     if not tasks or len({t["id"] for t in tasks}) != len(tasks):
         raise ValueError(f"{path}: no tasks, or repeated ids")
-    as_json = lambda ls: [dict([("id", rid)] + ([("if", check.to_json(c))] if c else []) + [("then", check.to_json(th))])
-                          for rid, c, th in check.A.parse_rules("\n".join(ls), check.FACTS)]
+    if len({(t.get("domain", "lab_safety"), t.get("split", "train")) for t in tasks}) != 1:
+        raise ValueError(f"{path}: mixes domains, or training and held-out tasks")
+    import generator                                   # it imports this module, so not at the top
+    generator.load_domain(tasks[0].get("domain", "lab_safety"),
+                          "heldout_eval" if tasks[0].get("split") == "heldout" else "train")
+    as_json = lambda ls: _rules_as_json(ls, check.FACTS)
     for d in (TASKS_A, TASKS_B, EXAMPLE_FOR, _RULESETS, _PARSED):
         d.clear()
     for t in tasks:
@@ -130,9 +177,9 @@ def load_tasks_file(path):
 # ---------------------------------------------------------------- notation pieces
 def facts_text(notation):
     if notation == "A":
-        lines = open(os.path.join(HERE, "facts_A.txt")).read().splitlines()
+        lines = open(DOMAIN_IN_USE["facts_file"]).read().splitlines()
         return "\n".join(l for l in lines if l.strip() and not l.startswith("#"))
-    facts = json.load(open(os.path.join(HERE, "facts.json")))
+    facts = json.load(open(DOMAIN_IN_USE["facts_json"]))
     return "{\n" + ",\n".join(f'  "{k}": {json.dumps(v)}' for k, v in facts.items()) + "\n}"
 
 
@@ -201,8 +248,11 @@ Answer with the full updated rule list (every rule, changed or not) between <rul
 
 def build_prompt(task_id, notation):
     ex = example_task_for(task_id)
-    return TEMPLATE.format(
-        facts=facts_text(notation), syntax=SYNTAX[notation],
+    template, syntax = TEMPLATE, SYNTAX[notation]
+    for lab_words, words in DOMAIN_IN_USE["wording"]:        # empty for lab safety
+        template, syntax = template.replace(lab_words, words), syntax.replace(lab_words, words)
+    return template.format(
+        facts=facts_text(notation), syntax=syntax,
         ex_id=ex, ex_old=rules_text(ex, "old", notation),
         ex_amendment=SOURCES_A[ex]["amendment"], ex_new=rules_text(ex, "new", notation),
         old=rules_text(task_id, "old", notation), amendment=TASKS_A[task_id]["amendment"])

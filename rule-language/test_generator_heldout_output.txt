@@ -1,0 +1,142 @@
+=== 1. Lab safety is unchanged ===
+  [ok] 11 files are byte for byte the same: the lab-safety tasks and domain, the grader, the parser and the Z3 translation []
+  committed tasks_generated_lab_safety.jsonl: 3902a0bf61dd3b727534266678f6bc67
+  regenerated with the same seed:           3902a0bf61dd3b727534266678f6bc67
+  [ok] making the 300 lab-safety tasks again gives the same file, byte for byte, even right after using a held-out domain
+  [ok] every lab-safety prompt is the same as before (fingerprints f0de7cee, bd18cc96, 206ac34c, b2777a53)
+
+=== 2. Training and held-out tasks can't mix ===
+  [ok] lab safety is a training domain and can't be loaded as a held-out one
+  [ok] building_access is held out and can't be loaded for training
+  [ok] generator.py refuses to make training tasks from building_access
+  [ok] expense_policy is held out and can't be loaded for training
+  [ok] generator.py refuses to make training tasks from expense_policy
+  [ok] all 8 held-out files have 'heldout' in their names
+  [ok] the 4 training files hold only lab-safety tasks marked split=train
+  [ok] no held-out fact name is in a training file
+  [ok] all 874 task ids are different
+  [ok] the harness refuses a file with training + held-out tasks
+  [ok] the harness refuses a file with two held-out domains tasks
+  [ok] the harness refuses a file with held-out marked train tasks
+
+=== building_access: 3. The domain ===
+  [ok] 13 facts, the same mix as lab safety: {'bool': 9, 'int': 3, 'enum': 1}
+  [ok] no fact name is shared with lab safety
+  [ok] no number range is shared with lab safety: [(0, 1000), (0, 1440), (1, 60)]
+  [ok] its own worked examples are in use: BE1, BE2, BE3
+  [ok] each worked example's answer passes the strict grader []
+  [ok] no lab-safety word in its facts or worked examples 
+
+=== building_access: 4. The task files ===
+  [ok] task counts: {'main': 150, 'easy': 30, 'nochange': 20, 'plain': 15}
+  [ok] main: 10 of each of the 15 kinds
+  [ok] easy: 2 or 3 of each of the 11 harder kinds
+  [ok] no-change: all four forms {'narrower': 5, 'weaker_badge': 4, 'restated': 6, 'one_group': 5}
+  [ok] plain: 15 add_rule tasks
+  [ok] 3 to 8 rules per task: {3: 56, 4: 48, 5: 33, 6: 40, 7: 20, 8: 18}
+  [ok] every task says split=heldout and its seed: {'main': 20270101, 'easy': 20270102, 'nochange': 20270103, 'plain': 20270104}
+  [ok] no two tasks make the same edit, even ignoring numbers, and none repeats a worked example
+  [ok] no two no-change tasks say the same thing about the same rule
+  [ok] making the 4 files and 4 reports again gives the same bytes []
+
+=== building_access: 5. Every gate, again ===
+  [ok] all 215 tasks pass all their gates with fresh random wrong answers 
+  [ok] every reference answer passes the strict grader
+  [ok] the unchanged rules fail in all 195 tasks that ask for a change
+  [ok] making the change only when some unrelated fact is true, or only when it is false, always fails []
+
+=== building_access: 6. Second opinion on the logic ===
+  [ok] old and new rules never differ outside the scope (390000 random situations) []
+  [ok] a real difference inside the scope was seen in 195 of 195 (the solver proved it for all) []
+  [ok] the evaluator and the Z3 translation agree []
+
+=== building_access: 7. The English ===
+  [ok] changed numbers are stated, new facts are mentioned, sentences are tidy 
+  [ok] each no-change sentence matches its statement's numbers and facts []
+  [ok] no doubled words or stray punctuation []
+  [ok] 'the X rule for Y' always fits exactly one current rule []
+  [ok] no lab-safety fact name or word in any amendment, rule or scope []
+  [ok] no run of 5 words from a lab-safety amendment appears in any amendment []
+  [ok] no plain or no-change sentence announces a change []
+
+=== building_access: 8. The no-change tasks ===
+  [ok] every reference answer is the current rules exactly
+  [ok] adding the redundant statement as an extra rule passes in all 20
+  [ok] 3023 edits that change behavior all fail and 82 harmless ones all pass
+  [ok] behavior-changing edits by kind: {'rule deleted': 90, 'condition removed': 217, 'condition added': 1107, 'number changed': 151, 'comparison changed': 46, 'requirement reversed': 90, 'hazard swapped': 284, 'rule added': 998, 'statement made too broad or too tight': 40}
+
+=== building_access: 9. Prompts and spot-check files ===
+  [ok] main: no prompt shows an answer or a lab-safety word, and no example is of the task's own kind []
+  [ok] main: reference answers also pass in Notation B (every 5th task) []
+  [ok] easy: no prompt shows an answer or a lab-safety word, and no example is of the task's own kind []
+  [ok] easy: reference answers also pass in Notation B (every 5th task) []
+  [ok] nochange: no prompt shows an answer or a lab-safety word, and no example is of the task's own kind []
+  [ok] nochange: reference answers also pass in Notation B (every 5th task) []
+  [ok] plain: no prompt shows an answer or a lab-safety word, and no example is of the task's own kind []
+  [ok] plain: reference answers also pass in Notation B (every 5th task) []
+  [ok] the 3 spot-check files are up to date []
+  [ok] 12 tasks, one of each harder kind, copied unchanged from the main file
+  [ok] the prompts file shows no answer and never names a task's kind
+  [ok] a filled-in replies file grades correctly: right answers pass, unchanged rules fail
+
+=== expense_policy: 3. The domain ===
+  [ok] 13 facts, the same mix as lab safety: {'bool': 9, 'int': 3, 'enum': 1}
+  [ok] no fact name is shared with lab safety
+  [ok] no number range is shared with lab safety: [(0, 90), (0, 400), (0, 50000)]
+  [ok] its own worked examples are in use: XE1, XE2, XE3
+  [ok] each worked example's answer passes the strict grader []
+  [ok] no lab-safety word in its facts or worked examples 
+
+=== expense_policy: 4. The task files ===
+  [ok] task counts: {'main': 150, 'easy': 30, 'nochange': 20, 'plain': 15}
+  [ok] main: 10 of each of the 15 kinds
+  [ok] easy: 2 or 3 of each of the 11 harder kinds
+  [ok] no-change: all four forms {'narrower': 5, 'one_category': 5, 'weaker_payment': 4, 'restated': 6}
+  [ok] plain: 15 add_rule tasks
+  [ok] 3 to 8 rules per task: {3: 50, 4: 52, 5: 42, 6: 33, 7: 15, 8: 23}
+  [ok] every task says split=heldout and its seed: {'main': 20270201, 'easy': 20270202, 'nochange': 20270203, 'plain': 20270204}
+  [ok] no two tasks make the same edit, even ignoring numbers, and none repeats a worked example
+  [ok] no two no-change tasks say the same thing about the same rule
+  [ok] making the 4 files and 4 reports again gives the same bytes []
+
+=== expense_policy: 5. Every gate, again ===
+  [ok] all 215 tasks pass all their gates with fresh random wrong answers 
+  [ok] every reference answer passes the strict grader
+  [ok] the unchanged rules fail in all 195 tasks that ask for a change
+  [ok] making the change only when some unrelated fact is true, or only when it is false, always fails []
+
+=== expense_policy: 6. Second opinion on the logic ===
+  [ok] old and new rules never differ outside the scope (390000 random situations) []
+  [ok] a real difference inside the scope was seen in 195 of 195 (the solver proved it for all) []
+  [ok] the evaluator and the Z3 translation agree []
+
+=== expense_policy: 7. The English ===
+  [ok] changed numbers are stated, new facts are mentioned, sentences are tidy 
+  [ok] each no-change sentence matches its statement's numbers and facts []
+  [ok] no doubled words or stray punctuation []
+  [ok] 'the X rule for Y' always fits exactly one current rule []
+  [ok] no lab-safety fact name or word in any amendment, rule or scope []
+  [ok] no run of 5 words from a lab-safety amendment appears in any amendment []
+  [ok] no plain or no-change sentence announces a change []
+
+=== expense_policy: 8. The no-change tasks ===
+  [ok] every reference answer is the current rules exactly
+  [ok] adding the redundant statement as an extra rule passes in all 20
+  [ok] 2873 edits that change behavior all fail and 86 harmless ones all pass
+  [ok] behavior-changing edits by kind: {'rule deleted': 90, 'condition removed': 199, 'condition added': 1151, 'number changed': 120, 'comparison changed': 36, 'requirement reversed': 90, 'hazard swapped': 284, 'rule added': 868, 'statement made too broad or too tight': 35}
+
+=== expense_policy: 9. Prompts and spot-check files ===
+  [ok] main: no prompt shows an answer or a lab-safety word, and no example is of the task's own kind []
+  [ok] main: reference answers also pass in Notation B (every 5th task) []
+  [ok] easy: no prompt shows an answer or a lab-safety word, and no example is of the task's own kind []
+  [ok] easy: reference answers also pass in Notation B (every 5th task) []
+  [ok] nochange: no prompt shows an answer or a lab-safety word, and no example is of the task's own kind []
+  [ok] nochange: reference answers also pass in Notation B (every 5th task) []
+  [ok] plain: no prompt shows an answer or a lab-safety word, and no example is of the task's own kind []
+  [ok] plain: reference answers also pass in Notation B (every 5th task) []
+  [ok] the 3 spot-check files are up to date []
+  [ok] 12 tasks, one of each harder kind, copied unchanged from the main file
+  [ok] the prompts file shows no answer and never names a task's kind
+  [ok] a filled-in replies file grades correctly: right answers pass, unchanged rules fail
+
+ALL HELD-OUT CHECKS PASSED

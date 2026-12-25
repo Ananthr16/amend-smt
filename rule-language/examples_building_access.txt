@@ -1,0 +1,48 @@
+# Worked examples shown in the building-access prompts (Notation A). These are NOT graded tasks.
+# Their numbers appear in no task. family: an example is never shown for a task of the same family.
+
+task BE1
+tier: example
+kind: change_number
+family: number
+amendment: During a lockdown, the longest visit a contractor may make goes from 75 minutes down to 25 minutes.
+scope: is_contractor and lockdown_active and visit_minutes > 25
+old:
+  rule R1: if is_journalist and group_size > 3 then has_escort
+  rule R2: if is_contractor and lockdown_active then visit_minutes <= 75
+  rule R3: if is_job_applicant and not host_confirmed then days_since_screening <= 100
+new:
+  rule R1: if is_journalist and group_size > 3 then has_escort
+  rule R2: if is_contractor and lockdown_active then visit_minutes <= 25
+  rule R3: if is_job_applicant and not host_confirmed then days_since_screening <= 100
+
+task BE2
+tier: example
+kind: add_exception
+family: exception
+amendment: Couriers do not need an escort for visits of up to 5 minutes.
+scope: is_courier and visit_minutes <= 5
+old:
+  rule R1: if is_journalist and side_entrance then host_confirmed
+  rule R2: if is_courier then has_escort
+  rule R3: if group_size > 25 then not lockdown_active
+new:
+  rule R1: if is_journalist and side_entrance then host_confirmed
+  rule R2: if is_courier and visit_minutes > 5 then has_escort
+  rule R3: if group_size > 25 then not lockdown_active
+
+task BE3
+tier: example
+kind: add_rule
+family: rule_set
+amendment: A job applicant with a camera has to keep a photo badge on display.
+scope: is_job_applicant and carrying_camera
+old:
+  rule R1: if is_contractor and visit_minutes > 200 then badge_type != no_badge
+  rule R2: if lockdown_active and not has_escort then not is_journalist
+  rule R3: days_since_screening <= 700
+new:
+  rule R1: if is_contractor and visit_minutes > 200 then badge_type != no_badge
+  rule R2: if lockdown_active and not has_escort then not is_journalist
+  rule R3: days_since_screening <= 700
+  rule R4: if is_job_applicant and carrying_camera then badge_type == photo_badge

@@ -1,0 +1,15 @@
+# Expense-policy facts, Notation A (HELD OUT: evaluation only).  One situation = one person claiming one expense.
+# An expense can belong to several categories at once, so each category is its own true/false fact.
+fact is_travel: bool
+fact is_meal: bool
+fact is_client: bool
+fact is_equipment: bool
+fact cost_dollars: int 0..50000
+fact has_receipt: bool
+fact payment_method: one of cash, personal_card, company_card
+fact manager_signoff: bool
+fact weekend_purchase: bool
+fact split_claim: bool
+fact preferred_vendor: bool
+fact days_since_purchase: int 0..400
+fact nights_away: int 0..90

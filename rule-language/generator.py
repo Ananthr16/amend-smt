@@ -36,7 +36,8 @@ import notation_a as A
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_SEED = 20261224
-DOMAINS = {"lab_safety": "domain_lab_safety"}          # name -> module holding DOMAIN
+DOMAINS = {"lab_safety": "domain_lab_safety",          # name -> module holding DOMAIN
+           "building_access": "domain_building_access", "expense_policy": "domain_expense_policy"}   # both held out
 
 # type -> {kind: share of the 300-task target}
 MIX = {
@@ -68,8 +69,7 @@ def load_domain(name, purpose):
     dom = importlib.import_module(DOMAINS[name]).DOMAIN
     if (dom.split == "heldout") != (purpose == "heldout_eval"):
         raise ValueError(f"domain {name!r} is in the {dom.split!r} split and can't be used for {purpose!r}")
-    if A.parse_facts(open(dom.facts_file).read()) != check.FACTS:
-        raise ValueError("the grader is set up for other facts than this domain's")   # phase 2 work
+    harness.use_domain(dom)                                    # point the grader and the prompts at its facts
     return dom
 
 
@@ -631,7 +631,7 @@ class Sampler:
             pool = t.ctx
         else:
             thens = self.rng.sample(thens, 2)
-            pool = self.d.topics["goggles"].ctx if "goggles" in self.d.topics else ()
+            pool = self.d.topics["goggles" if k == "eye" else k].ctx
         ctx = tuple(self.rng.sample(pool, self.rng.choice((0, 0, 1))))
         cf = self.rng.random() < 0.4
         topic = "goggles" if k == "eye" else k
@@ -896,13 +896,17 @@ FORMATS = ("True/False", "quoted option", "trailing period", "&& and ||", "upper
 def format_variant(name, new_lines):
     """The reference in one of the six lenient formats. Three of them need a word the task may
     not contain, so an always-true rule is added to carry it; that never changes the meaning."""
-    carrier = "rule Z9: (in_fume_hood or not in_fume_hood) and (eye_protection == none or eye_protection != none)"
+    bools, enum, option = ("in_fume_hood", "working_alone", "after_hours"), "eye_protection", "none"
+    if enum not in check.FACTS:                                # another domain is in use: take its own facts
+        bools = [f for f, s in check.FACTS.items() if s["type"] == "bool"][-3:]
+        enum, option = next((f, s["values"][0]) for f, s in check.FACTS.items() if s["type"] == "enum")
+    carrier = f"rule Z9: ({bools[0]} or not {bools[0]}) and ({enum} == {option} or {enum} != {option})"
     ls = list(new_lines) + [carrier]
     body = lambda l, f: l.split(": ", 1)[0] + ": " + f(l.split(": ", 1)[1])
     if name == "True/False":
-        ls = [body(l, lambda s: re.sub(r"\b(in_fume_hood|working_alone|after_hours)\b", r"\1 == True", s)) for l in ls]
+        ls = [body(l, lambda s: re.sub(rf"\b({'|'.join(bools)})\b", r"\1 == True", s)) for l in ls]
     elif name == "quoted option":
-        ls = [re.sub(r"(eye_protection [!=]= )(\w+)", r'\1"\2"', l) for l in ls]
+        ls = [re.sub(rf"({enum} [!=]= )(\w+)", r'\1"\2"', l) for l in ls]
     elif name == "trailing period":
         ls = [l + "." for l in ls]
     elif name == "&& and ||":
@@ -1142,6 +1146,8 @@ def main(argv=None):
     ap.add_argument("--purpose", choices=["train", "heldout_eval"], default="train")
     ap.add_argument("--out-dir", default=HERE)
     a = ap.parse_args(argv)
+    if a.purpose == "heldout_eval":                            # this script's file names and wording are for training
+        sys.exit("held-out tasks are made by generator_heldout.py, which names its files tasks_heldout_...")
     try:
         tasks, stats = generate(a.domain, a.count, a.seed, a.purpose, log=lambda s: print(s, flush=True))
     except ValueError as e:

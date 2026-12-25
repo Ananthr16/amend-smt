@@ -32,6 +32,16 @@ Last run (2026-12-22, prompts v2): 71 answers graded across 11 tasks and 3 worke
 | make_spot_check.py | Writes the three spot-check files below, after checking that the 4B model really failed those tasks 8 out of 8 times |
 | spot_check_prompts.md, spot_check_tasks.jsonl, results/spot_check_replies_template.txt | 12 of the 300 tasks to paste into another model by hand, their task lines for grading (these contain the answers), and a file to paste the replies into |
 | test_generator.py, test_generator_output.txt | Tests for the three generators, their gates, all the task files and the spot-check files |
+| generator_plain.py, tasks_generated_lab_safety_plain.jsonl, ..._plain_report.md | 15 add_rule tasks (PL001 to PL015) whose wording doesn't announce a change |
+| check_nochange.py, tasks_generated_lab_safety_nochange_check_report.md | Checks that adding a redundant rule passes in the no-change tasks, and that edits which change behavior fail |
+| test_generator_plain.py, test_generator_plain_output.txt | Tests for the two rows above |
+| domain_building_access.py, domain_expense_policy.py | The two held-out domains, marked split="heldout" |
+| facts_D.txt, facts_D.json, examples_D.txt | Facts and worked examples of held-out domain D (building_access or expense_policy) |
+| heldout_wording.py | The English writer the held-out domains share |
+| generator_heldout.py | Makes the held-out tasks |
+| tasks_heldout_D.jsonl, ..._easy, ..._nochange, ..._plain, and a _report.md for each | 150, 30, 20 and 15 held-out tasks per domain. **For evaluation only** |
+| make_spot_check_heldout.py, spot_check_heldout_D_prompts.md, spot_check_heldout_D_tasks.jsonl | 12 held-out tasks per domain to paste by hand. The tasks file holds the answers |
+| test_generator_heldout.py, test_generator_heldout_output.txt | Tests for the held-out domains, the split, and that lab safety is unchanged |
 
 ## Generated tasks: how to run
 
@@ -48,7 +58,19 @@ Spot check: `cp results/spot_check_replies_template.txt results/spot_check_repli
 
 `--per-kind 4` runs 60 tasks (4 of each kind); leave it out to run all 300. Generated tasks use the v2 prompt and the worked examples E1 to E3.
 
-generator.py loads a domain only for the purpose its split allows: `train` for lab safety, `heldout_eval` for held-out domains (none exist yet).
+generator.py loads a domain only for the purpose its split allows: `train` for lab safety, `heldout_eval` for the held-out domains.
+
+### Held-out domains
+
+The building_access and expense_policy tasks test whether a model trained on lab safety follows amendments in general. **Never train on them, and never use them to filter or tune anything.** generator.py refuses to make tasks from them, and the harness refuses a file that mixes them with training tasks.
+
+```
+python generator_heldout.py                                               # remakes all 8 files (a few minutes)
+python test_generator_heldout.py                                          # several minutes; --part lab, building_access or expense_policy runs one part
+python run_local.py qwen3.5:4b --notations A --think off --tasks-file tasks_heldout_building_access.jsonl
+```
+
+The harness reads the domain from the task file and uses that domain's facts, worked examples and opening lines in the prompt. The grading code is the same for every domain.
 
 ## Baseline harness: how to run
 

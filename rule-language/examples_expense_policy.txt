@@ -1,0 +1,48 @@
+# Worked examples shown in the expense-policy prompts (Notation A). These are NOT graded tasks.
+# Their numbers appear in no task. family: an example is never shown for a task of the same family.
+
+task XE1
+tier: example
+kind: change_number
+family: number
+amendment: Client expenses paid for on a weekend are capped at $400, down from $900.
+scope: is_client and weekend_purchase and cost_dollars > 400
+old:
+  rule R1: if is_meal and cost_dollars > 45 then has_receipt
+  rule R2: if is_client and weekend_purchase then cost_dollars <= 900
+  rule R3: if is_equipment and not preferred_vendor then days_since_purchase <= 25
+new:
+  rule R1: if is_meal and cost_dollars > 45 then has_receipt
+  rule R2: if is_client and weekend_purchase then cost_dollars <= 400
+  rule R3: if is_equipment and not preferred_vendor then days_since_purchase <= 25
+
+task XE2
+tier: example
+kind: add_exception
+family: exception
+amendment: Meals that cost $15 or less do not need a manager's sign-off.
+scope: is_meal and cost_dollars <= 15
+old:
+  rule R1: if is_equipment and split_claim then has_receipt
+  rule R2: if is_meal then manager_signoff
+  rule R3: if cost_dollars > 9000 then payment_method == company_card
+new:
+  rule R1: if is_equipment and split_claim then has_receipt
+  rule R2: if is_meal and cost_dollars > 15 then manager_signoff
+  rule R3: if cost_dollars > 9000 then payment_method == company_card
+
+task XE3
+tier: example
+kind: add_rule
+family: rule_set
+amendment: Equipment bought on a weekend has to come from a preferred vendor.
+scope: is_equipment and weekend_purchase
+old:
+  rule R1: if is_travel and nights_away > 20 then manager_signoff
+  rule R2: if split_claim and not has_receipt then not is_client
+  rule R3: days_since_purchase <= 200
+new:
+  rule R1: if is_travel and nights_away > 20 then manager_signoff
+  rule R2: if split_claim and not has_receipt then not is_client
+  rule R3: days_since_purchase <= 200
+  rule R4: if is_equipment and weekend_purchase then preferred_vendor

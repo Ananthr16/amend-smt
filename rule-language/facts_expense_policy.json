@@ -1,0 +1,15 @@
+{
+  "is_travel":           {"type": "bool"},
+  "is_meal":             {"type": "bool"},
+  "is_client":           {"type": "bool"},
+  "is_equipment":        {"type": "bool"},
+  "cost_dollars":        {"type": "int", "min": 0, "max": 50000},
+  "has_receipt":         {"type": "bool"},
+  "payment_method":      {"type": "enum", "values": ["cash", "personal_card", "company_card"]},
+  "manager_signoff":     {"type": "bool"},
+  "weekend_purchase":    {"type": "bool"},
+  "split_claim":         {"type": "bool"},
+  "preferred_vendor":    {"type": "bool"},
+  "days_since_purchase": {"type": "int", "min": 0, "max": 400},
+  "nights_away":         {"type": "int", "min": 0, "max": 90}
+}
