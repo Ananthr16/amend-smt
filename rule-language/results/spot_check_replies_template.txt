@@ -1,0 +1,38 @@
+model: <write the model name here>
+# Paste each full model reply under its header. Leave a section empty to skip it.
+
+=== G009 A ===
+
+
+=== G012 A ===
+
+
+=== G018 A ===
+
+
+=== G023 A ===
+
+
+=== G026 A ===
+
+
+=== G042 A ===
+
+
+=== G055 A ===
+
+
+=== G072 A ===
+
+
+=== G074 A ===
+
+
+=== G082 A ===
+
+
+=== G094 A ===
+
+
+=== G127 A ===
+
