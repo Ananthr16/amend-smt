@@ -53,3 +53,11 @@ Daily record of progress on AMEND-SMT. Newest entries at the bottom. Entries for
 - Ran the base model (qwen3.5:4b, 8 samples per task). First 60 original tasks: 21% overall, 15 of 60 tasks mixed (sometimes right, sometimes wrong), 38 always failed. Easy set: 39%, 35 of 99 mixed. Plain add-rule: 46%. No-change: 86% (free points, so keep them to about 10% of the mix).
 - Frontier model spot check on 12 tasks the small model always failed: 12 of 12 pass, so the tasks are solvable and the grader accepts correct answers.
 - Next: two held-out rule domains, then a small GRPO pilot on Qwen3.5-4B.
+
+## 2026-12-24 to 2026-12-26 (written on 2026-12-26; days not separately recorded)
+- Built two held-out rule domains for the final test, building access and expense policy (215 tasks each, same fairness checks), and a small dev domain, airline baggage (100 tasks), for deciding when to stop during training. None of these is used for training.
+- Built two more training domains, library lending and club membership, so the model sees three different sets of words for the same skill. Added many more sentence patterns per task kind, because the same few sentences repeated is the main way a model could overfit.
+- Generated a training set of 3,000 new tasks (1,000 each from lab safety, library lending and club membership: 250 main, 550 easy, 100 plain-wording and 100 no-change per domain). No task repeats or closely repeats any earlier task, no amendment pattern appears more than twice, and every task passes the same fairness checks. Regenerating from the same seeds gives identical files. The older task files are unchanged.
+- Known limits: each task kind rests on a modest number of hand-written sentence shapes, and a few kinds (for example easy delete-rule in lab safety) have few distinct edits.
+- Set up my GitHub account so the commits link to my profile, and removed a co-author line from one early commit.
+- Next: pick the training mix, write the pilot plan, run the small GRPO pilot on Qwen3.5-4B, and test once on the held-out domains.
