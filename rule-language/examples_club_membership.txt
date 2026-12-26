@@ -1,0 +1,48 @@
+# Worked examples shown in the club-membership prompts (Notation A). These are NOT graded tasks.
+# Their numbers appear in no task. family: an example is never shown for a task of the same family.
+
+task CE1
+tier: example
+kind: change_number
+family: number
+amendment: Students on the bronze tier can hold 7 class sign-ups at most, instead of 11.
+scope: is_student and membership_tier == bronze and class_signups > 7
+old:
+  rule R1: if is_volunteer and guests_brought > 9 then waiver_signed
+  rule R2: if is_student and membership_tier == bronze then class_signups <= 11
+  rule R3: if is_trial_member and not dues_settled then not uses_pool
+new:
+  rule R1: if is_volunteer and guests_brought > 9 then waiver_signed
+  rule R2: if is_student and membership_tier == bronze then class_signups <= 7
+  rule R3: if is_trial_member and not dues_settled then not uses_pool
+
+task CE2
+tier: example
+kind: add_exception
+family: exception
+amendment: A squad player aged 23 or under can come without a signed waiver.
+scope: is_squad_player and member_age <= 23
+old:
+  rule R1: if is_student and uses_pool then dues_settled
+  rule R2: if is_squad_player then waiver_signed
+  rule R3: if guests_brought > 7 then not peak_session
+new:
+  rule R1: if is_student and uses_pool then dues_settled
+  rule R2: if is_squad_player and member_age > 23 then waiver_signed
+  rule R3: if guests_brought > 7 then not peak_session
+
+task CE3
+tier: example
+kind: add_rule
+family: rule_set
+amendment: Volunteers who swim have to come outside the peak period.
+scope: is_volunteer and uses_pool
+old:
+  rule R1: if is_trial_member and class_signups > 21 then membership_tier == gold
+  rule R2: if peak_session and not waiver_signed then not is_student
+  rule R3: guests_brought <= 13
+new:
+  rule R1: if is_trial_member and class_signups > 21 then membership_tier == gold
+  rule R2: if peak_session and not waiver_signed then not is_student
+  rule R3: guests_brought <= 13
+  rule R4: if is_volunteer and uses_pool then not peak_session

@@ -1,0 +1,48 @@
+# Worked examples shown in the library-lending prompts (Notation A). These are NOT graded tasks.
+# Their numbers appear in no task. family: an example is never shown for a task of the same family.
+
+task LE1
+tier: example
+kind: change_number
+family: number
+amendment: A new release can go out to a junior reader for 5 weeks at most, not 9.
+scope: is_new_release and reader_type == junior and loan_weeks > 5
+old:
+  rule R1: if is_rare_edition and loan_weeks > 11 then deposit_paid
+  rule R2: if is_new_release and reader_type == junior then loan_weeks <= 9
+  rule R3: if is_local_history and not kept_in_reading_room then renewals_used <= 7
+new:
+  rule R1: if is_rare_edition and loan_weeks > 11 then deposit_paid
+  rule R2: if is_new_release and reader_type == junior then loan_weeks <= 5
+  rule R3: if is_local_history and not kept_in_reading_room then renewals_used <= 7
+
+task LE2
+tier: example
+kind: add_exception
+family: exception
+amendment: Borrowers who have no more than 9 titles out can take a local-history title without a deposit.
+scope: is_local_history and titles_out <= 9
+old:
+  rule R1: if is_new_release and reserved_by_other then kept_in_reading_room
+  rule R2: if is_local_history then deposit_paid
+  rule R3: if loan_weeks > 30 then reader_type == researcher
+new:
+  rule R1: if is_new_release and reserved_by_other then kept_in_reading_room
+  rule R2: if is_local_history and titles_out > 9 then deposit_paid
+  rule R3: if loan_weeks > 30 then reader_type == researcher
+
+task LE3
+tier: example
+kind: add_rule
+family: rule_set
+amendment: Reference works that someone else has reserved have to be handed over at the counter.
+scope: is_reference_work and reserved_by_other
+old:
+  rule R1: if is_rare_edition and titles_out > 17 then not owes_fines
+  rule R2: if owes_fines and not deposit_paid then not is_local_history
+  rule R3: loan_weeks <= 45
+new:
+  rule R1: if is_rare_edition and titles_out > 17 then not owes_fines
+  rule R2: if owes_fines and not deposit_paid then not is_local_history
+  rule R3: loan_weeks <= 45
+  rule R4: if is_reference_work and reserved_by_other then pickup_method == counter

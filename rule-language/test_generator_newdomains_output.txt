@@ -1,0 +1,242 @@
+=== 1. Nothing made before has changed ===
+  tasks_generated_lab_safety.jsonl
+    before 3902a0bf61dd3b727534266678f6bc67
+    after  3902a0bf61dd3b727534266678f6bc67
+  tasks_generated_lab_safety_easy.jsonl
+    before 1048f1a73d2130fad0107c10bd78e16d
+    after  1048f1a73d2130fad0107c10bd78e16d
+  tasks_generated_lab_safety_nochange.jsonl
+    before 1f42cbcbeef9e71a5c931bf4a1cc532b
+    after  1f42cbcbeef9e71a5c931bf4a1cc532b
+  tasks_generated_lab_safety_plain.jsonl
+    before 9618ba0bdbaa7f86e1d1af58ce68cdc2
+    after  9618ba0bdbaa7f86e1d1af58ce68cdc2
+  tasks_heldout_building_access.jsonl
+    before 3432b3331eddc6b57085ef43036e1cf3
+    after  3432b3331eddc6b57085ef43036e1cf3
+  tasks_heldout_building_access_easy.jsonl
+    before 60bde58457dfae0e1410466326757954
+    after  60bde58457dfae0e1410466326757954
+  tasks_heldout_building_access_nochange.jsonl
+    before d4d26d35e42c03d4a595ee439de55f9c
+    after  d4d26d35e42c03d4a595ee439de55f9c
+  tasks_heldout_building_access_plain.jsonl
+    before 68299c803b73cba6811a99b41b2b932d
+    after  68299c803b73cba6811a99b41b2b932d
+  tasks_heldout_expense_policy.jsonl
+    before e0a5328ea9d8b8775f22b2fa0c71bb18
+    after  e0a5328ea9d8b8775f22b2fa0c71bb18
+  tasks_heldout_expense_policy_easy.jsonl
+    before 85adf6ed1876d31221754fdef19442a1
+    after  85adf6ed1876d31221754fdef19442a1
+  tasks_heldout_expense_policy_nochange.jsonl
+    before 3fa37bd9caf6979d358ec6287268d46c
+    after  3fa37bd9caf6979d358ec6287268d46c
+  tasks_heldout_expense_policy_plain.jsonl
+    before e573115653dfc2742bf57345f7b8def0
+    after  e573115653dfc2742bf57345f7b8def0
+  spot_check_heldout_building_access_tasks.jsonl
+    before 92299547f687ca6611888930374c7bea
+    after  92299547f687ca6611888930374c7bea
+  spot_check_heldout_expense_policy_tasks.jsonl
+    before 19fb548050454ba3dfcb5c9dd888ea48
+    after  19fb548050454ba3dfcb5c9dd888ea48
+  spot_check_tasks.jsonl
+    before c58d03b6502552f442698642d102bd52
+    after  c58d03b6502552f442698642d102bd52
+  [ok] 47 files are byte for byte the same: all 12 task files, their reports, the spot checks, the grader, the parser, the Z3 translation and the three older domains []
+
+=== 2. Train, dev and held-out tasks can't mix ===
+  [ok] six domains are registered: {'lab_safety': 'train', 'building_access': 'heldout', 'expense_policy': 'heldout', 'library_lending': 'train', 'club_membership': 'train', 'airline_baggage': 'dev'}
+  [ok] lab_safety loads as train and is refused for the other two purposes []
+  [ok] building_access loads as heldout and is refused for the other two purposes []
+  [ok] expense_policy loads as heldout and is refused for the other two purposes []
+  [ok] library_lending loads as train and is refused for the other two purposes []
+  [ok] club_membership loads as train and is refused for the other two purposes []
+  [ok] airline_baggage loads as dev and is refused for the other two purposes []
+  [ok] an unknown purpose is refused
+  [ok] generator.py refuses to write lab-safety style tasks for a new domain
+  [ok] each new file holds one domain and one split
+  [ok] only the dev file has 'dev' in its name
+  [ok] all 1094 task ids in the project are different
+  [ok] the harness refuses a file that mixes any two domains (all 15 pairs, which covers every pair of splits) []
+  [ok] the harness refuses one domain with two splits in a file
+  [ok] the harness refuses a file whose split is not its domain's own, or is unknown []
+  [ok] the harness loads all three new files, the dev one included []
+
+=== 2b. The wording, beyond the saved files ===
+  [ok] in 24627 different amendments drawn from all six domains, no new domain shares a run of 5 words with another 
+  [ok] and none of them uses another domain's key words 
+
+=== library_lending: 3. The domain ===
+  [ok] 13 facts: {'bool': 8, 'int': 3, 'enum': 2}, split train
+  [ok] no fact name is shared with any of the other five domains
+  [ok] three different number ranges, none shared with another domain: [(0, 24), (0, 52), (0, 80)]
+  [ok] no enum value is shared with another domain
+  [ok] its own worked examples are in use: LE1, LE2, LE3
+  [ok] each worked example's answer passes the strict grader []
+  [ok] no other domain's fact name or key word in its facts or worked examples 
+
+=== library_lending: 4. The task file ===
+  [ok] 60 tasks: {'main': 45, 'easy': 6, 'nochange': 4, 'plain': 5}
+  [ok] main: 3 of each of the 15 kinds
+  [ok] no-change: all four forms {'narrower': 1, 'one_item_kind': 1, 'weaker_pickup': 1, 'restated': 1}
+  [ok] every task says split=train and seed 20270401
+  [ok] 3 to 8 rules per task: {3: 16, 4: 11, 5: 10, 6: 11, 7: 8, 8: 4}
+  [ok] no two tasks make the same edit, even ignoring numbers, and none repeats a worked example
+  [ok] no two no-change tasks say the same thing about the same rule
+  [ok] making the file and its report again with 1 process gives the same bytes
+  [ok] making the file and its report again with 4 processes gives the same bytes
+
+=== library_lending: 5. Every gate, again ===
+  [ok] all 60 tasks pass all their gates with fresh random wrong answers 
+  [ok] every reference answer passes the strict grader
+  [ok] the unchanged rules fail in all 56 tasks that ask for a change
+  [ok] making the change only when some unrelated fact is true, or only when it is false, always fails (every unrelated true/false fact tried) []
+
+=== library_lending: 6. Second opinion on the logic ===
+  [ok] old and new rules never differ outside the scope (112000 random situations) []
+  [ok] a real difference inside the scope was seen in 56 of 56 (the solver proved it for all) []
+  [ok] the evaluator and the Z3 translation agree []
+
+=== library_lending: 7. The English ===
+  [ok] changed numbers are stated, new facts are mentioned, sentences are tidy 
+  [ok] each no-change sentence matches its statement's numbers and facts []
+  [ok] no doubled words, stray punctuation or '1 weeks' []
+  [ok] 'the X rule for Y' always fits exactly one current rule []
+  [ok] no other domain's fact name or key word in any amendment, rule or scope 
+  [ok] none of its fact names is in another domain's tasks 
+  [ok] no run of 5 words is shared with an amendment of any other domain 
+  [ok] no plain or no-change sentence announces a change []
+
+=== library_lending: 8. The no-change tasks ===
+  [ok] every reference answer is the current rules exactly
+  [ok] adding the redundant statement as an extra rule passes in all 4
+  [ok] 573 edits that change behavior all fail and 14 harmless ones all pass
+
+=== library_lending: 9. Every kind works here ===
+  [ok] all 11 easy kinds, 4 no-change forms and 15 plain sentence slots give a task that passes every gate []
+
+=== library_lending: 10. Prompts and spot-check files ===
+  [ok] no prompt shows an answer or another domain's word, and no example is of the task's own kind []
+  [ok] reference answers also pass in Notation B (every 5th task) []
+  [ok] the 3 spot-check files are up to date []
+  [ok] 12 tasks, one of each harder kind, copied unchanged from the task file
+  [ok] the prompts file shows no answer and never names a task's kind
+  [ok] a filled-in replies file grades correctly: right answers pass, unchanged rules fail
+
+=== club_membership: 3. The domain ===
+  [ok] 13 facts: {'bool': 8, 'int': 3, 'enum': 2}, split train
+  [ok] no fact name is shared with any of the other five domains
+  [ok] three different number ranges, none shared with another domain: [(0, 15), (0, 40), (5, 110)]
+  [ok] no enum value is shared with another domain
+  [ok] its own worked examples are in use: CE1, CE2, CE3
+  [ok] each worked example's answer passes the strict grader []
+  [ok] no other domain's fact name or key word in its facts or worked examples 
+
+=== club_membership: 4. The task file ===
+  [ok] 60 tasks: {'main': 45, 'easy': 6, 'nochange': 4, 'plain': 5}
+  [ok] main: 3 of each of the 15 kinds
+  [ok] no-change: all four forms {'restated': 1, 'narrower': 1, 'one_member_kind': 1, 'weaker_booking': 1}
+  [ok] every task says split=train and seed 20270501
+  [ok] 3 to 8 rules per task: {3: 12, 4: 17, 5: 7, 6: 14, 7: 2, 8: 8}
+  [ok] no two tasks make the same edit, even ignoring numbers, and none repeats a worked example
+  [ok] no two no-change tasks say the same thing about the same rule
+  [ok] making the file and its report again with 1 process gives the same bytes
+  [ok] making the file and its report again with 4 processes gives the same bytes
+
+=== club_membership: 5. Every gate, again ===
+  [ok] all 60 tasks pass all their gates with fresh random wrong answers 
+  [ok] every reference answer passes the strict grader
+  [ok] the unchanged rules fail in all 56 tasks that ask for a change
+  [ok] making the change only when some unrelated fact is true, or only when it is false, always fails (every unrelated true/false fact tried) []
+
+=== club_membership: 6. Second opinion on the logic ===
+  [ok] old and new rules never differ outside the scope (112000 random situations) []
+  [ok] a real difference inside the scope was seen in 56 of 56 (the solver proved it for all) []
+  [ok] the evaluator and the Z3 translation agree []
+
+=== club_membership: 7. The English ===
+  [ok] changed numbers are stated, new facts are mentioned, sentences are tidy 
+  [ok] each no-change sentence matches its statement's numbers and facts []
+  [ok] no doubled words, stray punctuation or '1 weeks' []
+  [ok] 'the X rule for Y' always fits exactly one current rule []
+  [ok] no other domain's fact name or key word in any amendment, rule or scope 
+  [ok] none of its fact names is in another domain's tasks 
+  [ok] no run of 5 words is shared with an amendment of any other domain 
+  [ok] no plain or no-change sentence announces a change []
+
+=== club_membership: 8. The no-change tasks ===
+  [ok] every reference answer is the current rules exactly
+  [ok] adding the redundant statement as an extra rule passes in all 4
+  [ok] 551 edits that change behavior all fail and 17 harmless ones all pass
+
+=== club_membership: 9. Every kind works here ===
+  [ok] all 11 easy kinds, 4 no-change forms and 15 plain sentence slots give a task that passes every gate []
+
+=== club_membership: 10. Prompts and spot-check files ===
+  [ok] no prompt shows an answer or another domain's word, and no example is of the task's own kind []
+  [ok] reference answers also pass in Notation B (every 5th task) []
+  [ok] the 3 spot-check files are up to date []
+  [ok] 12 tasks, one of each harder kind, copied unchanged from the task file
+  [ok] the prompts file shows no answer and never names a task's kind
+  [ok] a filled-in replies file grades correctly: right answers pass, unchanged rules fail
+
+=== airline_baggage: 3. The domain ===
+  [ok] 13 facts: {'bool': 8, 'int': 3, 'enum': 2}, split dev
+  [ok] no fact name is shared with any of the other five domains
+  [ok] three different number ranges, none shared with another domain: [(0, 100), (0, 500), (1, 12)]
+  [ok] no enum value is shared with another domain
+  [ok] its own worked examples are in use: AE1, AE2, AE3
+  [ok] each worked example's answer passes the strict grader []
+  [ok] no other domain's fact name or key word in its facts or worked examples 
+
+=== airline_baggage: 4. The task file ===
+  [ok] 100 tasks: {'main': 90, 'nochange': 10}
+  [ok] main: 6 of each of the 15 kinds
+  [ok] no-change: all four forms {'one_bag_kind': 2, 'narrower': 3, 'restated': 3, 'weaker_fare': 2}
+  [ok] every task says split=dev and seed 20270601
+  [ok] 3 to 8 rules per task: {3: 24, 4: 17, 5: 16, 6: 17, 7: 10, 8: 16}
+  [ok] no two tasks make the same edit, even ignoring numbers, and none repeats a worked example
+  [ok] no two no-change tasks say the same thing about the same rule
+  [ok] making the file and its report again with 1 process gives the same bytes
+  [ok] making the file and its report again with 4 processes gives the same bytes
+
+=== airline_baggage: 5. Every gate, again ===
+  [ok] all 100 tasks pass all their gates with fresh random wrong answers 
+  [ok] every reference answer passes the strict grader
+  [ok] the unchanged rules fail in all 90 tasks that ask for a change
+  [ok] making the change only when some unrelated fact is true, or only when it is false, always fails (every unrelated true/false fact tried) []
+
+=== airline_baggage: 6. Second opinion on the logic ===
+  [ok] old and new rules never differ outside the scope (180000 random situations) []
+  [ok] a real difference inside the scope was seen in 90 of 90 (the solver proved it for all) []
+  [ok] the evaluator and the Z3 translation agree []
+
+=== airline_baggage: 7. The English ===
+  [ok] changed numbers are stated, new facts are mentioned, sentences are tidy 
+  [ok] each no-change sentence matches its statement's numbers and facts []
+  [ok] no doubled words, stray punctuation or '1 weeks' []
+  [ok] 'the X rule for Y' always fits exactly one current rule []
+  [ok] no other domain's fact name or key word in any amendment, rule or scope 
+  [ok] none of its fact names is in another domain's tasks 
+  [ok] no run of 5 words is shared with an amendment of any other domain 
+  [ok] no plain or no-change sentence announces a change []
+
+=== airline_baggage: 8. The no-change tasks ===
+  [ok] every reference answer is the current rules exactly
+  [ok] adding the redundant statement as an extra rule passes in all 10
+  [ok] 1469 edits that change behavior all fail and 44 harmless ones all pass
+
+=== airline_baggage: 9. Every kind works here ===
+  [ok] all 11 easy kinds, 4 no-change forms and 15 plain sentence slots give a task that passes every gate []
+
+=== airline_baggage: 10. Prompts and spot-check files ===
+  [ok] no prompt shows an answer or another domain's word, and no example is of the task's own kind []
+  [ok] reference answers also pass in Notation B (every 5th task) []
+  [ok] the 3 spot-check files are up to date []
+  [ok] 12 tasks, one of each harder kind, copied unchanged from the task file
+  [ok] the prompts file shows no answer and never names a task's kind
+  [ok] a filled-in replies file grades correctly: right answers pass, unchanged rules fail
+
+ALL NEW-DOMAIN CHECKS PASSED

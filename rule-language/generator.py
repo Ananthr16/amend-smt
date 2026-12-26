@@ -37,7 +37,10 @@ import notation_a as A
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_SEED = 20261224
 DOMAINS = {"lab_safety": "domain_lab_safety",          # name -> module holding DOMAIN
-           "building_access": "domain_building_access", "expense_policy": "domain_expense_policy"}   # both held out
+           "library_lending": "domain_library_lending", "club_membership": "domain_club_membership",      # train
+           "airline_baggage": "domain_airline_baggage",                                                   # dev
+           "building_access": "domain_building_access", "expense_policy": "domain_expense_policy"}        # held out
+PURPOSES = {"train": "train", "dev": "dev", "heldout_eval": "heldout"}       # what a domain is loaded for -> the split it must be in
 
 # type -> {kind: share of the 300-task target}
 MIX = {
@@ -61,13 +64,13 @@ HARD_KINDS = {"exception_to_exception", "replace_exception"}
 
 
 def load_domain(name, purpose):
-    """The only way to get a domain. Held-out domains can't be loaded for training."""
-    if purpose not in ("train", "heldout_eval"):
+    """The only way to get a domain. Dev and held-out domains can't be loaded for training."""
+    if purpose not in PURPOSES:
         raise ValueError(f"unknown purpose {purpose!r}")
     if name not in DOMAINS:
         raise ValueError(f"unknown domain {name!r}; known: {sorted(DOMAINS)}")
     dom = importlib.import_module(DOMAINS[name]).DOMAIN
-    if (dom.split == "heldout") != (purpose == "heldout_eval"):
+    if dom.split != PURPOSES[purpose]:
         raise ValueError(f"domain {name!r} is in the {dom.split!r} split and can't be used for {purpose!r}")
     harness.use_domain(dom)                                    # point the grader and the prompts at its facts
     return dom
@@ -1018,6 +1021,16 @@ def targets(count):
     return got
 
 
+def candidate_strict(job):
+    """candidate() with the wrong_partial gate the other domains use: every unrelated true/false fact, not two random ones."""
+    from generator_heldout import strict_partial              # that module imports this one
+    got = candidate(job)
+    if got:
+        strict_partial(got[0], got[1], got[2])
+        got = got[:3] + (check.SLOWEST["ms"],)
+    return got
+
+
 def candidate(job):
     """Build and check one candidate. Its random numbers depend only on the job, so the result is
     the same however many processes share the work. Returns None if the draw didn't work out."""
@@ -1088,9 +1101,11 @@ def task_signature(task):
     return edit_signature(parse(task["old"]), parse(task["new"]))
 
 
-def generate(domain="lab_safety", count=300, seed=DEFAULT_SEED, purpose="train", log=lambda s: None, workers=None):
+def generate(domain="lab_safety", count=300, seed=DEFAULT_SEED, purpose="train", log=lambda s: None, workers=None, strict=False):
     dom = load_domain(domain, purpose)
-    kept, stats = collect(candidate, targets(count), handwritten_signatures(), task_signature, GATES,
+    if hasattr(dom, "patterns"):                               # this script's sentences are about chemicals
+        raise ValueError(f"tasks for {domain!r} are made by generator_newdomains.py or generator_heldout.py, which use its own wording")
+    kept, stats = collect(candidate_strict if strict else candidate, targets(count), handwritten_signatures(), task_signature, GATES,
                           (domain, purpose, seed), workers, log)
     random.Random(f"{seed}/{domain}/order").shuffle(kept)
     stats["examples"], out = spread_examples(kept), []
@@ -1143,16 +1158,17 @@ def main(argv=None):
     ap.add_argument("--domain", default="lab_safety")
     ap.add_argument("--count", type=int, default=300)
     ap.add_argument("--seed", type=int, default=DEFAULT_SEED)
-    ap.add_argument("--purpose", choices=["train", "heldout_eval"], default="train")
+    ap.add_argument("--purpose", choices=list(PURPOSES), default="train")
+    ap.add_argument("--strict-partial", action="store_true", help="wrong_partial tries every unrelated true/false fact, not two")
     ap.add_argument("--out-dir", default=HERE)
     a = ap.parse_args(argv)
     if a.purpose == "heldout_eval":                            # this script's file names and wording are for training
         sys.exit("held-out tasks are made by generator_heldout.py, which names its files tasks_heldout_...")
     try:
-        tasks, stats = generate(a.domain, a.count, a.seed, a.purpose, log=lambda s: print(s, flush=True))
+        tasks, stats = generate(a.domain, a.count, a.seed, a.purpose, log=lambda s: print(s, flush=True), strict=a.strict_partial)
     except ValueError as e:
         sys.exit(str(e))
-    stem = os.path.join(a.out_dir, f"tasks_generated_{a.domain}")
+    stem = os.path.join(a.out_dir, f"tasks_generated_{a.domain}" + "_strict" * a.strict_partial)
     with open(stem + ".jsonl", "w") as f:
         f.writelines(json.dumps(t) + "\n" for t in tasks)
     with open(stem + "_report.md", "w") as f:

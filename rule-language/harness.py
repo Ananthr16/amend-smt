@@ -159,10 +159,13 @@ def load_tasks_file(path):
     if not tasks or len({t["id"] for t in tasks}) != len(tasks):
         raise ValueError(f"{path}: no tasks, or repeated ids")
     if len({(t.get("domain", "lab_safety"), t.get("split", "train")) for t in tasks}) != 1:
-        raise ValueError(f"{path}: mixes domains, or training and held-out tasks")
+        raise ValueError(f"{path}: mixes domains, or training, dev and held-out tasks")
+    purposes = {"train": "train", "dev": "dev", "heldout": "heldout_eval"}
+    split = tasks[0].get("split", "train")
+    if split not in purposes:
+        raise ValueError(f"{path}: unknown split {split!r}")
     import generator                                   # it imports this module, so not at the top
-    generator.load_domain(tasks[0].get("domain", "lab_safety"),
-                          "heldout_eval" if tasks[0].get("split") == "heldout" else "train")
+    generator.load_domain(tasks[0].get("domain", "lab_safety"), purposes[split])
     as_json = lambda ls: _rules_as_json(ls, check.FACTS)
     for d in (TASKS_A, TASKS_B, EXAMPLE_FOR, _RULESETS, _PARSED):
         d.clear()

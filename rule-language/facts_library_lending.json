@@ -1,0 +1,15 @@
+{
+  "is_rare_edition":      {"type": "bool"},
+  "is_new_release":       {"type": "bool"},
+  "is_reference_work":    {"type": "bool"},
+  "is_local_history":     {"type": "bool"},
+  "loan_weeks":           {"type": "int", "min": 0, "max": 52},
+  "reserved_by_other":    {"type": "bool"},
+  "kept_in_reading_room": {"type": "bool"},
+  "deposit_paid":         {"type": "bool"},
+  "owes_fines":           {"type": "bool"},
+  "reader_type":          {"type": "enum", "values": ["junior", "adult", "researcher"]},
+  "pickup_method":        {"type": "enum", "values": ["mail", "locker", "counter"]},
+  "renewals_used":        {"type": "int", "min": 0, "max": 24},
+  "titles_out":           {"type": "int", "min": 0, "max": 80}
+}

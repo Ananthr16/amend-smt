@@ -69,7 +69,7 @@ def sentence(sampler, draft, easy_task=False):
         a, b = spec["from"], spec["to"]
         return en.pick(*dom.topics[r.topic].changed).format(ref=v["ref"], Ref=cap(v["ref"]), a=a, b=b)
     if kind == "add_rule":
-        v.update(must=en.must(r), sit=en.situation(r), unless="")
+        v.update(must=en.must(r), sit=en.situation(r) if r.subj or r.ctx else "", unless="")
         if r.exc and (not v["sit"] or sampler.rng.random() < 0.5):
             v["sit"] = en.both([x for x in (v["sit"], en.clause(neg_atom(r.exc[0][0]))) if x])
         elif r.exc:
@@ -85,7 +85,8 @@ def sentence(sampler, draft, easy_task=False):
         elif kind == "hazard_overrides_exemption":
             strict = spec["overrides"]
             lax = next(h for h in r.subj if h != strict)
-            v.update(strict=group(strict)[1], lax=group(lax)[1], lax_is=group(lax)[0], strict_all=dom.either_way.format(all=group(strict)[1], other=group(lax)[0], others=group(lax)[1]))
+            v.update(strict=group(strict)[1], lax=group(lax)[1], lax_is=group(lax)[0],
+                     lax_only=dom.not_also.format(all=group(lax)[1], other=group(strict)[0], others=group(strict)[1]), strict_all=dom.either_way.format(all=group(strict)[1], other=group(lax)[0], others=group(lax)[1]))
     elif kind in ("change_exception_number", "replace_exception"):
         v.update(noun=en.noun(r.exc[0]), noun2=en.noun(draft.edit[0].exc[0]))
     elif kind == "linked_rule_exception":
@@ -100,7 +101,7 @@ def sentence(sampler, draft, easy_task=False):
     elif kind == "two_coordinated_changes":
         name = dom.topics[r.topic].name
         v.update({k: en.amount(r.topic, spec[n]) for k, n in (("A", "from"), ("B", "to"), ("C", "special"))},
-                 max=v["ref"] if name.endswith(("limit", "deadline")) else f"the maximum in {v['ref']}",
+                 max=v["ref"] if name.endswith(("limit", "deadline", "cap", "allowance")) else f"the maximum in {v['ref']}",
                  sit=en.case(draft.added[0].ctx[len(r.ctx):]))
         return write("tighten_except" if spec["special"] == spec["from"] else "loosen_and_tighten")
     elif kind == "shared_exemption":
@@ -125,16 +126,16 @@ def plain_sentence(en, r, shape):
         c = en.chems(r.subj, () if shape == "leading" else r.ctx)
         s = dom.plain[shape][r.topic].format(C=cap(c), c=c, who=c, n=n)
         if shape == "leading":
-            word = "If" if dom.unchanged_patterns[1].startswith("If") else "Whenever"
+            word = dom.unchanged_patterns[1].split(" {sit}")[0]
             s = f"{word} {en.both([en.clause(a) for a in r.ctx])}, {s}"
     return s + (", unless " + en.case(r.exc[0]) if r.exc else "") + "."
 
 
 # ================================================================ drafts
-def samplers(dom, rng):
+def samplers(dom, rng, english=HeldoutEnglish):
     out = Sampler(dom, rng), easy.EasySampler(dom, rng)
     for s in out:
-        s.en = HeldoutEnglish(dom, rng)
+        s.en = english(dom, rng)
     return out
 
 
@@ -214,40 +215,56 @@ def partial_answers(task):
     return out
 
 
+def strict_partial(task, fails, graded):
+    """The strict wrong_partial gate: run every one of partial_answers() and note a failure in fails."""
+    trees = g.parse(task["old"]), g.parse(task["new"]), check.A.parse_condition(task["scope"], check.FACTS)
+    for label, ls in partial_answers(task):
+        got = check.grade_answer(*trees, "\n".join(ls), "A", lenient=False)["outcome"]
+        graded[got] += 1
+        if got != "fail":
+            fails.setdefault("wrong_partial", f"{label}: {got}")
+
+
 def make(job):
     domain, seed, part, slot, i = job
-    dom = g.load_domain(domain, "heldout_eval")
-    rng = random.Random(f"{seed}/{domain}/{part}/{slot}/{i}")
-    normal, simple = samplers(dom, rng)
+    return candidate(g.load_domain(domain, "heldout_eval"), random.Random(f"{seed}/{domain}/{part}/{slot}/{i}"), part, slot)
+
+
+def candidate(dom, rng, part, slot, english=HeldoutEnglish):
+    """Build one task and run its gates. Shared with generator_newdomains.py. Returns None if the draw didn't work out."""
+    task = build(dom, rng, part, slot, english)
+    return task and judge(dom, rng, part, task)
+
+
+def build(dom, rng, part, slot, english=HeldoutEnglish, sizes=(3, 8)):
+    """One task that has not been through the gates, or None. sizes: fewest and most rules in a main task."""
+    normal, simple = samplers(dom, rng, english)
     if part == "nochange":
-        task, gates = nochange_task(normal, *slot), nc.run_gates
+        return nochange_task(normal, *slot)
+    sampler = normal
+    if part == "plain":
+        shape, topic, size, exemptions = slot
+        draft, sizes = plain_draft(sampler, shape, topic, exemptions), (size, size)
     else:
-        sampler, sizes, gates = normal, (3, 8), g.run_gates
-        if part == "plain":
-            shape, topic, size, exemptions = slot
-            draft, sizes = plain_draft(sampler, shape, topic, exemptions), (size, size)
-        else:
-            if part == "easy":
-                sampler, sizes = simple, (3, 4)
-            draft = getattr(sampler, slot)()
-            if draft:
-                draft.english = sentence(sampler, draft, part == "easy")
-        task = draft and g.finish(sampler, draft, sizes=sizes)
-        if task and part == "easy":
-            n = len(easy.overlapping(dom, g.parse(task["old"]), g.parse(task["new"])))
-            if n != (0 if slot == "two_coordinated_changes" else 1):
-                return None
-    if not task:
-        return None
+        if part == "easy":
+            sampler, sizes = simple, (3, 4)
+        draft = getattr(sampler, slot)()
+        if draft:
+            draft.english = sentence(sampler, draft, part == "easy")
+    task = draft and g.finish(sampler, draft, sizes=sizes)
+    if task and part == "easy":
+        n = len(easy.overlapping(dom, g.parse(task["old"]), g.parse(task["new"])))
+        if n != (0 if slot == "two_coordinated_changes" else 1):
+            return None
+    return task or None
+
+
+def judge(dom, rng, part, task):
+    """Run the gates on a task: (task, {gate: why it failed}, answers graded, slowest solver call)."""
     check.SLOWEST["ms"] = 0.0
-    fails, task["examples_ok"], graded = gates(dom, task, rng)
+    fails, task["examples_ok"], graded = (nc if part == "nochange" else g).run_gates(dom, task, rng)
     if part != "nochange":
-        trees = g.parse(task["old"]), g.parse(task["new"]), check.A.parse_condition(task["scope"], check.FACTS)
-        for label, ls in partial_answers(task):
-            got = check.grade_answer(*trees, "\n".join(ls), "A", lenient=False)["outcome"]
-            graded[got] += 1
-            if got != "fail":
-                fails.setdefault("wrong_partial", f"{label}: {got}")
+        strict_partial(task, fails, graded)
     return task, fails, graded, check.SLOWEST["ms"]
 
 

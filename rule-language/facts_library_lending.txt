@@ -1,0 +1,15 @@
+# Library-lending facts, Notation A (train split).  One situation = one borrower taking out one item.
+# An item can be of several kinds at once, so each kind is its own true/false fact.
+fact is_rare_edition: bool
+fact is_new_release: bool
+fact is_reference_work: bool
+fact is_local_history: bool
+fact loan_weeks: int 0..52
+fact reserved_by_other: bool
+fact kept_in_reading_room: bool
+fact deposit_paid: bool
+fact owes_fines: bool
+fact reader_type: one of junior, adult, researcher
+fact pickup_method: one of mail, locker, counter
+fact renewals_used: int 0..24
+fact titles_out: int 0..80

@@ -1,0 +1,48 @@
+# Worked examples shown in the airline-baggage prompts (Notation A). These are NOT graded tasks.
+# Their numbers appear in no task. family: an example is never shown for a task of the same family.
+
+task AE1
+tier: example
+kind: change_number
+family: number
+amendment: A fragile bag flown overseas may weigh 17 kg at the very most; until today 27 kg was fine.
+scope: is_fragile and overseas_route and weight_kg > 17
+old:
+  rule R1: if is_oversized and length_cm > 310 then fee_prepaid
+  rule R2: if is_fragile and overseas_route then weight_kg <= 27
+  rule R3: if is_motorized and not name_tag_attached then bags_handed_in <= 9
+new:
+  rule R1: if is_oversized and length_cm > 310 then fee_prepaid
+  rule R2: if is_fragile and overseas_route then weight_kg <= 17
+  rule R3: if is_motorized and not name_tag_attached then bags_handed_in <= 9
+
+task AE2
+tier: example
+kind: add_exception
+family: exception
+amendment: Soft-sided bags of 6 kg or less can go without a name tag.
+scope: is_soft_sided and weight_kg <= 6
+old:
+  rule R1: if is_fragile and connecting_flight then fee_prepaid
+  rule R2: if is_soft_sided then name_tag_attached
+  rule R3: if length_cm > 330 then not overseas_route
+new:
+  rule R1: if is_fragile and connecting_flight then fee_prepaid
+  rule R2: if is_soft_sided and weight_kg > 6 then name_tag_attached
+  rule R3: if length_cm > 330 then not overseas_route
+
+task AE3
+tier: example
+kind: add_rule
+family: rule_set
+amendment: Motorized bags on a saver fare have to fly nonstop.
+scope: is_motorized and fare_class == saver
+old:
+  rule R1: if is_oversized and bags_handed_in > 9 then loyalty_status == elite
+  rule R2: if overseas_route and not fee_prepaid then not is_fragile
+  rule R3: weight_kg <= 90
+new:
+  rule R1: if is_oversized and bags_handed_in > 9 then loyalty_status == elite
+  rule R2: if overseas_route and not fee_prepaid then not is_fragile
+  rule R3: weight_kg <= 90
+  rule R4: if is_motorized and fare_class == saver then not connecting_flight

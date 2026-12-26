@@ -1,0 +1,15 @@
+{
+  "is_oversized":      {"type": "bool"},
+  "is_fragile":        {"type": "bool"},
+  "is_motorized":      {"type": "bool"},
+  "is_soft_sided":     {"type": "bool"},
+  "weight_kg":         {"type": "int", "min": 0, "max": 100},
+  "fee_prepaid":       {"type": "bool"},
+  "name_tag_attached": {"type": "bool"},
+  "overseas_route":    {"type": "bool"},
+  "connecting_flight": {"type": "bool"},
+  "fare_class":        {"type": "enum", "values": ["saver", "standard", "business"]},
+  "loyalty_status":    {"type": "enum", "values": ["basic", "plus", "elite"]},
+  "length_cm":         {"type": "int", "min": 0, "max": 500},
+  "bags_handed_in":    {"type": "int", "min": 1, "max": 12}
+}

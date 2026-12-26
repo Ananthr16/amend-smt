@@ -1,0 +1,15 @@
+# Airline-baggage facts, Notation A (dev split).  One situation = one passenger handing in one bag for one flight.
+# A bag can be several things at once, so each is its own true/false fact.
+fact is_oversized: bool
+fact is_fragile: bool
+fact is_motorized: bool
+fact is_soft_sided: bool
+fact weight_kg: int 0..100
+fact fee_prepaid: bool
+fact name_tag_attached: bool
+fact overseas_route: bool
+fact connecting_flight: bool
+fact fare_class: one of saver, standard, business
+fact loyalty_status: one of basic, plus, elite
+fact length_cm: int 0..500
+fact bags_handed_in: int 1..12
