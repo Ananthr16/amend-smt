@@ -1,0 +1,247 @@
+{
+ "split": "train",
+ "made_by": "generator_train.py",
+ "total": 3000,
+ "files": [
+  {
+   "file": "tasks_train_lab_safety.jsonl",
+   "domain": "lab_safety",
+   "variant": "main",
+   "split": "train",
+   "seed": 20271001,
+   "count": 250,
+   "kinds": {
+    "add_exception": 21,
+    "add_rule": 21,
+    "change_exception_number": 21,
+    "change_number": 21,
+    "cross_cutting_extension": 10,
+    "delete_rule": 21,
+    "exception_to_exception": 21,
+    "hazard_overrides_exemption": 10,
+    "linked_rule_exception": 21,
+    "overlap_relaxation": 10,
+    "priority_swap": 10,
+    "remove_exception": 11,
+    "replace_exception": 21,
+    "shared_exemption": 21,
+    "two_coordinated_changes": 10
+   }
+  },
+  {
+   "file": "tasks_train_lab_safety_easy.jsonl",
+   "domain": "lab_safety",
+   "variant": "easy",
+   "split": "train",
+   "seed": 20271002,
+   "count": 550,
+   "kinds": {
+    "cross_cutting_extension": 66,
+    "delete_rule": 12,
+    "exception_to_exception": 58,
+    "hazard_overrides_exemption": 66,
+    "linked_rule_exception": 35,
+    "overlap_relaxation": 68,
+    "priority_swap": 16,
+    "remove_exception": 66,
+    "replace_exception": 31,
+    "shared_exemption": 66,
+    "two_coordinated_changes": 66
+   }
+  },
+  {
+   "file": "tasks_train_lab_safety_plain.jsonl",
+   "domain": "lab_safety",
+   "variant": "plain",
+   "split": "train",
+   "seed": 20271003,
+   "count": 100,
+   "kinds": {
+    "add_rule": 100
+   },
+   "forms": {
+    "case_first": 25,
+    "leading": 28,
+    "must_first": 20,
+    "subject": 27
+   }
+  },
+  {
+   "file": "tasks_train_lab_safety_nochange.jsonl",
+   "domain": "lab_safety",
+   "variant": "nochange",
+   "split": "train",
+   "seed": 20271004,
+   "count": 100,
+   "kinds": {
+    "no_change": 100
+   },
+   "forms": {
+    "narrower": 25,
+    "one_of": 39,
+    "restated": 25,
+    "weaker": 11
+   }
+  },
+  {
+   "file": "tasks_train_library_lending.jsonl",
+   "domain": "library_lending",
+   "variant": "main",
+   "split": "train",
+   "seed": 20271101,
+   "count": 250,
+   "kinds": {
+    "add_exception": 20,
+    "add_rule": 20,
+    "change_exception_number": 20,
+    "change_number": 20,
+    "cross_cutting_extension": 10,
+    "delete_rule": 20,
+    "exception_to_exception": 20,
+    "hazard_overrides_exemption": 10,
+    "linked_rule_exception": 20,
+    "overlap_relaxation": 10,
+    "priority_swap": 10,
+    "remove_exception": 20,
+    "replace_exception": 20,
+    "shared_exemption": 20,
+    "two_coordinated_changes": 10
+   }
+  },
+  {
+   "file": "tasks_train_library_lending_easy.jsonl",
+   "domain": "library_lending",
+   "variant": "easy",
+   "split": "train",
+   "seed": 20271102,
+   "count": 550,
+   "kinds": {
+    "cross_cutting_extension": 55,
+    "delete_rule": 32,
+    "exception_to_exception": 55,
+    "hazard_overrides_exemption": 56,
+    "linked_rule_exception": 55,
+    "overlap_relaxation": 56,
+    "priority_swap": 55,
+    "remove_exception": 56,
+    "replace_exception": 19,
+    "shared_exemption": 55,
+    "two_coordinated_changes": 56
+   }
+  },
+  {
+   "file": "tasks_train_library_lending_plain.jsonl",
+   "domain": "library_lending",
+   "variant": "plain",
+   "split": "train",
+   "seed": 20271103,
+   "count": 100,
+   "kinds": {
+    "add_rule": 100
+   },
+   "forms": {
+    "case_first": 26,
+    "leading": 25,
+    "must_first": 21,
+    "subject": 28
+   }
+  },
+  {
+   "file": "tasks_train_library_lending_nochange.jsonl",
+   "domain": "library_lending",
+   "variant": "nochange",
+   "split": "train",
+   "seed": 20271104,
+   "count": 100,
+   "kinds": {
+    "no_change": 100
+   },
+   "forms": {
+    "narrower": 25,
+    "one_of": 25,
+    "restated": 25,
+    "weaker": 25
+   }
+  },
+  {
+   "file": "tasks_train_club_membership.jsonl",
+   "domain": "club_membership",
+   "variant": "main",
+   "split": "train",
+   "seed": 20271201,
+   "count": 250,
+   "kinds": {
+    "add_exception": 20,
+    "add_rule": 20,
+    "change_exception_number": 20,
+    "change_number": 20,
+    "cross_cutting_extension": 10,
+    "delete_rule": 20,
+    "exception_to_exception": 20,
+    "hazard_overrides_exemption": 10,
+    "linked_rule_exception": 20,
+    "overlap_relaxation": 10,
+    "priority_swap": 10,
+    "remove_exception": 20,
+    "replace_exception": 20,
+    "shared_exemption": 20,
+    "two_coordinated_changes": 10
+   }
+  },
+  {
+   "file": "tasks_train_club_membership_easy.jsonl",
+   "domain": "club_membership",
+   "variant": "easy",
+   "split": "train",
+   "seed": 20271202,
+   "count": 550,
+   "kinds": {
+    "cross_cutting_extension": 52,
+    "delete_rule": 27,
+    "exception_to_exception": 52,
+    "hazard_overrides_exemption": 53,
+    "linked_rule_exception": 52,
+    "overlap_relaxation": 53,
+    "priority_swap": 52,
+    "remove_exception": 53,
+    "replace_exception": 52,
+    "shared_exemption": 52,
+    "two_coordinated_changes": 52
+   }
+  },
+  {
+   "file": "tasks_train_club_membership_plain.jsonl",
+   "domain": "club_membership",
+   "variant": "plain",
+   "split": "train",
+   "seed": 20271203,
+   "count": 100,
+   "kinds": {
+    "add_rule": 100
+   },
+   "forms": {
+    "case_first": 26,
+    "leading": 25,
+    "must_first": 24,
+    "subject": 25
+   }
+  },
+  {
+   "file": "tasks_train_club_membership_nochange.jsonl",
+   "domain": "club_membership",
+   "variant": "nochange",
+   "split": "train",
+   "seed": 20271204,
+   "count": 100,
+   "kinds": {
+    "no_change": 100
+   },
+   "forms": {
+    "narrower": 25,
+    "one_of": 25,
+    "restated": 25,
+    "weaker": 25
+   }
+  }
+ ]
+}

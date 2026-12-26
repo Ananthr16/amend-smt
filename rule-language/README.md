@@ -42,6 +42,19 @@ Last run (2026-12-22, prompts v2): 71 answers graded across 11 tasks and 3 worke
 | tasks_heldout_D.jsonl, ..._easy, ..._nochange, ..._plain, and a _report.md for each | 150, 30, 20 and 15 held-out tasks per domain. **For evaluation only** |
 | make_spot_check_heldout.py, spot_check_heldout_D_prompts.md, spot_check_heldout_D_tasks.jsonl | 12 held-out tasks per domain to paste by hand. The tasks file holds the answers |
 | test_generator_heldout.py, test_generator_heldout_output.txt | Tests for the held-out domains, the split, and that lab safety is unchanged |
+| domain_library_lending.py, domain_club_membership.py, domain_airline_baggage.py | Two more training domains (split="train") and the dev domain (split="dev"). Their facts and worked examples are in facts_D.txt, facts_D.json and examples_D.txt |
+| generator_newdomains.py | Makes the tasks for those three domains, with the same gates as the held-out ones |
+| tasks_dev_airline_baggage.jsonl, ..._report.md | The dev set: 100 tasks, 10 of them no-change (seed 20270601). For deciding when to stop training, **never for training** |
+| tasks_trainsample_D.jsonl, ..._report.md | 60 tasks per new training domain, a sample to read (seeds 20270401 and 20270501) |
+| make_spot_check_newdomains.py, spot_check_train_D_..., spot_check_dev_airline_baggage_... | 12 tasks per new domain to paste by hand. The _tasks.jsonl file holds the answers |
+| measure_capacity.py, capacity_report.md | How many different tasks each domain can give before it repeats itself |
+| test_generator_newdomains.py, test_generator_newdomains_output.txt | Tests for the three new domains and the splits, and hashes that show the older files are unchanged |
+| generator_train.py | Makes the big training set: about 1,000 tasks for each of the three training domains. The strict wrong_partial gate everywhere, a cap on repeated sentences, and no overlap with any earlier task file |
+| train_wording.py, train_domains.py | The extra wording for the training set, and the code that puts it on top of the domain files, which stay as they were |
+| tasks_train_D.jsonl, _easy, _plain, _nochange, each with a _report.md | The training set, for D = lab_safety, library_lending and club_membership (ids TL, TB, TC) |
+| train_manifest.json | Every training file with its seed, count and kinds |
+| variety_report.md | How many different sentences each kind has, near-duplicates, and the words the three domains share |
+| test_generator_train.py, test_generator_train_output.txt | Tests for the training set, and hashes that show the older files are unchanged |
 
 ## Generated tasks: how to run
 
@@ -58,7 +71,7 @@ Spot check: `cp results/spot_check_replies_template.txt results/spot_check_repli
 
 `--per-kind 4` runs 60 tasks (4 of each kind); leave it out to run all 300. Generated tasks use the v2 prompt and the worked examples E1 to E3.
 
-generator.py loads a domain only for the purpose its split allows: `train` for lab safety, `heldout_eval` for the held-out domains.
+generator.py loads a domain only for the purpose its split allows: `train` for lab safety, library lending and club membership, `dev` for airline baggage, `heldout_eval` for the held-out domains. It writes lab-safety tasks only; the other domains have their own generators.
 
 ### Held-out domains
 
@@ -71,6 +84,18 @@ python run_local.py qwen3.5:4b --notations A --think off --tasks-file tasks_held
 ```
 
 The harness reads the domain from the task file and uses that domain's facts, worked examples and opening lines in the prompt. The grading code is the same for every domain.
+
+### More training domains and the dev domain
+
+```
+python generator_newdomains.py                                            # remakes the dev set and both samples (a few minutes)
+python test_generator_newdomains.py                                       # several minutes; --part files or --part <domain> runs one part
+python measure_capacity.py --out <folder> draws                           # then build, exhaust and report (about an hour in all)
+python generator_train.py                                                 # remakes the training set, the manifest and variety_report.md (about 15 minutes)
+python test_generator_train.py                                            # about an hour; --part files or --part <domain> runs one part, --quick skips remaking the files
+```
+
+A task file holds one domain and one split (train, dev or heldout). The harness refuses anything else.
 
 ## Baseline harness: how to run
 
