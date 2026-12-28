@@ -1,0 +1,25 @@
+{
+ "id": "BA071",
+ "domain": "building_access",
+ "split": "heldout",
+ "kind": "shared_exemption",
+ "tier": "hard",
+ "amendment": "Both the photo-badge rule for journalists present during a lockdown and the photo-badge rule for couriers using the side entrance and present during a lockdown are now waived if the visitor is not carrying a camera.",
+ "scope": "((lockdown_active and is_journalist) or (is_courier and lockdown_active and side_entrance)) and not carrying_camera",
+ "old": [
+  "rule R1: if carrying_camera then host_confirmed",
+  "rule R2: if is_contractor or is_courier then not carrying_camera",
+  "rule R3: if carrying_camera and is_courier then not side_entrance",
+  "rule R4: if (is_journalist or is_courier) and not host_confirmed then visit_minutes <= 150",
+  "rule R5: if is_courier and lockdown_active and side_entrance then badge_type == photo_badge",
+  "rule R6: if lockdown_active and is_journalist then badge_type == photo_badge"
+ ],
+ "new": [
+  "rule R1: if carrying_camera then host_confirmed",
+  "rule R2: if is_contractor or is_courier then not carrying_camera",
+  "rule R3: if carrying_camera and is_courier then not side_entrance",
+  "rule R4: if (is_journalist or is_courier) and not host_confirmed then visit_minutes <= 150",
+  "rule R5: if is_courier and lockdown_active and side_entrance and carrying_camera then badge_type == photo_badge",
+  "rule R6: if lockdown_active and is_journalist and carrying_camera then badge_type == photo_badge"
+ ]
+}

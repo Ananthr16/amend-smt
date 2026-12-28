@@ -1,0 +1,26 @@
+{
+ "id": "TB0396",
+ "domain": "library_lending",
+ "split": "train",
+ "kind": "add_exception",
+ "tier": "basic",
+ "variant": "main",
+ "amendment": "After a review of the lending terms, if the loan lasts no more than 3 weeks, borrowers with unpaid fines can now take out reference works or local-history titles.",
+ "scope": "(is_reference_work or is_local_history) and loan_weeks <= 3",
+ "old": [
+  "rule R1: if (is_reference_work or is_local_history) and reserved_by_other and not deposit_paid then loan_weeks <= 2",
+  "rule R2: if is_new_release and reserved_by_other and not kept_in_reading_room then reader_type == researcher",
+  "rule R3: if pickup_method == mail and (is_rare_edition or is_reference_work) then deposit_paid",
+  "rule R4: if (is_reference_work or is_local_history) and reader_type != researcher then not owes_fines",
+  "rule R5: if (is_rare_edition or is_new_release or is_reference_work or is_local_history) and reader_type == junior then pickup_method == counter",
+  "rule R6: if is_new_release then kept_in_reading_room"
+ ],
+ "new": [
+  "rule R1: if (is_reference_work or is_local_history) and reserved_by_other and not deposit_paid then loan_weeks <= 2",
+  "rule R2: if is_new_release and reserved_by_other and not kept_in_reading_room then reader_type == researcher",
+  "rule R3: if pickup_method == mail and (is_rare_edition or is_reference_work) then deposit_paid",
+  "rule R4: if (is_reference_work or is_local_history) and reader_type != researcher and loan_weeks > 3 then not owes_fines",
+  "rule R5: if (is_rare_edition or is_new_release or is_reference_work or is_local_history) and reader_type == junior then pickup_method == counter",
+  "rule R6: if is_new_release then kept_in_reading_room"
+ ]
+}

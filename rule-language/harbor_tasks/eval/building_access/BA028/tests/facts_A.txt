@@ -1,0 +1,15 @@
+# Building-access facts, Notation A (HELD OUT: evaluation only).  One situation = one visitor making one visit.
+# A visitor can belong to several groups at once, so each group is its own true/false fact.
+fact is_contractor: bool
+fact is_journalist: bool
+fact is_courier: bool
+fact is_job_applicant: bool
+fact visit_minutes: int 0..1440
+fact has_escort: bool
+fact badge_type: one of no_badge, paper_badge, photo_badge
+fact host_confirmed: bool
+fact side_entrance: bool
+fact carrying_camera: bool
+fact days_since_screening: int 0..1000
+fact lockdown_active: bool
+fact group_size: int 1..60

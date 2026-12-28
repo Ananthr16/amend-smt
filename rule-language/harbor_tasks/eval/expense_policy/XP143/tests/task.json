@@ -1,0 +1,23 @@
+{
+ "id": "XP143",
+ "domain": "expense_policy",
+ "split": "heldout",
+ "kind": "shared_exemption",
+ "tier": "hard",
+ "amendment": "Employees may now ignore both the preferred-vendor rule for equipment expenses incurred on a weekend and the preferred-vendor rule for meal expenses incurred on a weekend and split across claims whenever the expense costs $250 or less.",
+ "scope": "((is_equipment and weekend_purchase) or (is_meal and split_claim and weekend_purchase)) and cost_dollars <= 250",
+ "old": [
+  "rule R1: if is_equipment and weekend_purchase then preferred_vendor",
+  "rule R2: if is_meal and split_claim and weekend_purchase then preferred_vendor",
+  "rule R3: if is_client and not preferred_vendor and weekend_purchase then not split_claim",
+  "rule R4: if is_client and split_claim and weekend_purchase then preferred_vendor",
+  "rule R5: if split_claim and is_client and payment_method != company_card then has_receipt"
+ ],
+ "new": [
+  "rule R1: if is_equipment and weekend_purchase and cost_dollars > 250 then preferred_vendor",
+  "rule R2: if is_meal and split_claim and weekend_purchase and cost_dollars > 250 then preferred_vendor",
+  "rule R3: if is_client and not preferred_vendor and weekend_purchase then not split_claim",
+  "rule R4: if is_client and split_claim and weekend_purchase then preferred_vendor",
+  "rule R5: if split_claim and is_client and payment_method != company_card then has_receipt"
+ ]
+}

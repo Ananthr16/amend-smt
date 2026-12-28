@@ -1,0 +1,23 @@
+{
+ "id": "BA083",
+ "domain": "building_access",
+ "split": "heldout",
+ "kind": "overlap_relaxation",
+ "tier": "hard",
+ "amendment": "The visit-length limit for visitors using the side entrance who are couriers or job applicants is now waived for job applicants if the visitor is not carrying a camera, unless the visitor is also a courier.",
+ "scope": "side_entrance and is_job_applicant and not is_courier and not carrying_camera",
+ "old": [
+  "rule R1: if (is_courier or is_job_applicant) and side_entrance then visit_minutes <= 120",
+  "rule R2: if lockdown_active and is_contractor and not host_confirmed then not side_entrance",
+  "rule R3: if (is_contractor or is_courier) and carrying_camera and visit_minutes > 60 then badge_type == photo_badge",
+  "rule R4: if side_entrance and (is_journalist or is_job_applicant) and not host_confirmed then days_since_screening <= 365",
+  "rule R5: if (is_contractor or is_job_applicant) and side_entrance and not has_escort then not carrying_camera"
+ ],
+ "new": [
+  "rule R1: if side_entrance and (is_courier or (is_job_applicant and carrying_camera)) then visit_minutes <= 120",
+  "rule R2: if lockdown_active and is_contractor and not host_confirmed then not side_entrance",
+  "rule R3: if (is_contractor or is_courier) and carrying_camera and visit_minutes > 60 then badge_type == photo_badge",
+  "rule R4: if side_entrance and (is_journalist or is_job_applicant) and not host_confirmed then days_since_screening <= 365",
+  "rule R5: if (is_contractor or is_job_applicant) and side_entrance and not has_escort then not carrying_camera"
+ ]
+}

@@ -1,0 +1,15 @@
+# Lab-safety facts, Notation A.  One situation = one person doing one piece of lab work.
+# A chemical can carry several hazards at once, so each hazard is its own true/false fact.
+fact is_flammable: bool
+fact is_corrosive: bool
+fact is_toxic: bool
+fact is_peroxide_former: bool
+fact quantity_ml: int 0..20000
+fact in_fume_hood: bool
+fact eye_protection: one of none, safety_glasses, splash_goggles
+fact working_alone: bool
+fact after_hours: bool
+fact supervisor_approval: bool
+fact training_months_ago: int 0..120
+fact container_opened: bool
+fact months_since_peroxide_test: int 0..120

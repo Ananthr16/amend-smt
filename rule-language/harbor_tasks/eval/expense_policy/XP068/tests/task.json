@@ -1,0 +1,25 @@
+{
+ "id": "XP068",
+ "domain": "expense_policy",
+ "split": "heldout",
+ "kind": "change_exception_number",
+ "tier": "basic",
+ "amendment": "The trip-length limit for travel expenses will exempt expenses of $250 or less rather than expenses of $125 or less.",
+ "scope": "is_travel and cost_dollars > 125 and cost_dollars <= 250",
+ "old": [
+  "rule R1: if not preferred_vendor and split_claim and is_client then has_receipt",
+  "rule R2: if is_travel and cost_dollars > 125 then nights_away <= 2",
+  "rule R3: if (is_travel or is_meal) and not preferred_vendor and payment_method != company_card then has_receipt",
+  "rule R4: if (is_travel or is_meal) and weekend_purchase and cost_dollars > 125 then payment_method == company_card",
+  "rule R5: if is_meal or is_equipment then cost_dollars <= 3000",
+  "rule R6: if weekend_purchase and is_equipment then not split_claim"
+ ],
+ "new": [
+  "rule R1: if not preferred_vendor and split_claim and is_client then has_receipt",
+  "rule R2: if is_travel and cost_dollars > 250 then nights_away <= 2",
+  "rule R3: if (is_travel or is_meal) and not preferred_vendor and payment_method != company_card then has_receipt",
+  "rule R4: if (is_travel or is_meal) and weekend_purchase and cost_dollars > 125 then payment_method == company_card",
+  "rule R5: if is_meal or is_equipment then cost_dollars <= 3000",
+  "rule R6: if weekend_purchase and is_equipment then not split_claim"
+ ]
+}

@@ -1,0 +1,146 @@
+[
+ {
+  "task": "eval/building_access/BA028",
+  "files": 13,
+  "bytes": 52217,
+  "sha256": "1827fea7b51db217dd72be9d6479e7323b77b1b73e103fe89aba0cb5a73ba007"
+ },
+ {
+  "task": "eval/building_access/BA071",
+  "files": 13,
+  "bytes": 51997,
+  "sha256": "75ccf4fb47d711fb8fd287733a41c31f39bdf26bdd2fa8681c4e4c6139847ad2"
+ },
+ {
+  "task": "eval/building_access/BA083",
+  "files": 13,
+  "bytes": 52261,
+  "sha256": "638059a5dcdf2ae298ac9f89734376290728e9310102ef27d3bfa017bd866f0f"
+ },
+ {
+  "task": "eval/building_access/BA086",
+  "files": 13,
+  "bytes": 51932,
+  "sha256": "e4bbb7561f792ec92819f4d1b8d51a2a9709c8ea31bdf8835d15fae856b3a851"
+ },
+ {
+  "task": "eval/building_access/BA106",
+  "files": 13,
+  "bytes": 52512,
+  "sha256": "32b21bb177acd306cc76dfcf58496c81eb984c68f49709818cf3ffc5e1776598"
+ },
+ {
+  "task": "eval/building_access/BA143",
+  "files": 13,
+  "bytes": 51176,
+  "sha256": "33c51d07dd4e233591477098c23b6b59e6b5e70ec3393c322aad39fb5ac029a9"
+ },
+ {
+  "task": "eval/expense_policy/XP068",
+  "files": 13,
+  "bytes": 51979,
+  "sha256": "bf19e4a75039366d070ad16aaf15c053b28dd3d514af4f70c0d472b87c382ae0"
+ },
+ {
+  "task": "eval/expense_policy/XP078",
+  "files": 13,
+  "bytes": 51986,
+  "sha256": "9dec06ba6679e0078989cd881ecfef12fe15f46333ef8837366c6e199f149938"
+ },
+ {
+  "task": "eval/expense_policy/XP099",
+  "files": 13,
+  "bytes": 52295,
+  "sha256": "c128b4488b23c291379f62cadac0debc0a61e74b2a655a2b8278c04e8f4b6bca"
+ },
+ {
+  "task": "eval/expense_policy/XP103",
+  "files": 13,
+  "bytes": 51258,
+  "sha256": "4408ab1279be9541a44b53e860f93784ef6f7e4f0d36e3cd72b095f8449b55f1"
+ },
+ {
+  "task": "eval/expense_policy/XP123",
+  "files": 13,
+  "bytes": 52821,
+  "sha256": "25f346183b0d61f6c46ca1393f27dbf0f696716a6fbfb7713bfecaf0a3991abf"
+ },
+ {
+  "task": "eval/expense_policy/XP143",
+  "files": 13,
+  "bytes": 51904,
+  "sha256": "4aff8cdbebe4117576bf039e245ebb96cc9db9100bf1565fe57bf6395cbaf1b7"
+ },
+ {
+  "task": "train/club_membership/TC0556",
+  "files": 13,
+  "bytes": 51631,
+  "sha256": "b96c536a3a16e1d1b567412289ca363154ba957c09585425a530c4eb3ce16254"
+ },
+ {
+  "task": "train/club_membership/TC0649",
+  "files": 13,
+  "bytes": 52064,
+  "sha256": "91077c77b03af76c9db82b18f7b814c8677f37de58bec1c05133624f128c65dd"
+ },
+ {
+  "task": "train/club_membership/TC0767",
+  "files": 13,
+  "bytes": 51752,
+  "sha256": "e2c0096e66132f265693f6f8ffedfcc0fa9143f56df35992510f62fc06a66fbe"
+ },
+ {
+  "task": "train/club_membership/TC0843",
+  "files": 13,
+  "bytes": 51208,
+  "sha256": "64c05e018dbef32419e9341cefdffdc599cb5c69dce9d92941a1827c16d21d4d"
+ },
+ {
+  "task": "train/lab_safety/TL0416",
+  "files": 13,
+  "bytes": 52995,
+  "sha256": "0e93d4242de2bd1a53fe19ac3bdccb3ee406a1ba01fa7d55da1f687e3dba26bf"
+ },
+ {
+  "task": "train/lab_safety/TL0594",
+  "files": 13,
+  "bytes": 53127,
+  "sha256": "763092d47b43196a24fc5b2d1d2159e0a6cc8fdbb95c8db5e383f2776a5614e3"
+ },
+ {
+  "task": "train/lab_safety/TL0724",
+  "files": 13,
+  "bytes": 51812,
+  "sha256": "1515c0971c6d28fe9aa5cfc7fd91a95b8f57d24d52acaca1e2aca439a7bd11e5"
+ },
+ {
+  "task": "train/lab_safety/TL0866",
+  "files": 13,
+  "bytes": 53123,
+  "sha256": "e2210ff95324d69f3b4bd8efe2145ea94a05dc95d330ceee33b40bad00a808e8"
+ },
+ {
+  "task": "train/library_lending/TB0396",
+  "files": 13,
+  "bytes": 52683,
+  "sha256": "02efd93b1be356a7ca5e50ad66acfe052ff3380a6a76f6ba8f36fb9004509f76"
+ },
+ {
+  "task": "train/library_lending/TB0447",
+  "files": 13,
+  "bytes": 52119,
+  "sha256": "792830d91273da1a8082627e286172a57cfb21122db972fd31f6bf27ff8fcbe5"
+ },
+ {
+  "task": "train/library_lending/TB0600",
+  "files": 13,
+  "bytes": 51858,
+  "sha256": "48fcbbe0f93cf0b5197153f812b15c801b626ffc9ae2590400eafe9224a8299f"
+ },
+ {
+  "task": "train/library_lending/TB0876",
+  "files": 13,
+  "bytes": 53298,
+  "sha256": "eaaec1abce278ebd927f3217c3386ee7c3a5335fc4522397407a386f9c3615e8"
+ }
+]

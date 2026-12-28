@@ -1,0 +1,26 @@
+{
+ "id": "TL0594",
+ "domain": "lab_safety",
+ "split": "train",
+ "kind": "change_exception_number",
+ "tier": "basic",
+ "variant": "main",
+ "amendment": "Following a safety audit, for the supervisor-approval requirement for hazardous chemicals (flammable, corrosive, toxic, or peroxide formers) in opened containers handled alone, being exempt takes people with safety training from the last 12 months, where it took people with safety training from the last 3 months.",
+ "scope": "container_opened and working_alone and (is_flammable or is_corrosive or is_toxic or is_peroxide_former) and training_months_ago > 3 and training_months_ago <= 12",
+ "old": [
+  "rule R1: if container_opened and working_alone and (is_flammable or is_corrosive or is_toxic or is_peroxide_former) and training_months_ago > 3 then supervisor_approval",
+  "rule R2: if is_peroxide_former and after_hours then not container_opened",
+  "rule R3: if is_flammable or is_corrosive then eye_protection == splash_goggles",
+  "rule R4: if (is_toxic or is_peroxide_former) and after_hours and not supervisor_approval then in_fume_hood",
+  "rule R5: if container_opened and is_peroxide_former and training_months_ago > 6 then not after_hours",
+  "rule R6: if is_toxic and after_hours and quantity_ml > 5 then not container_opened"
+ ],
+ "new": [
+  "rule R1: if container_opened and working_alone and (is_flammable or is_corrosive or is_toxic or is_peroxide_former) and training_months_ago > 12 then supervisor_approval",
+  "rule R2: if is_peroxide_former and after_hours then not container_opened",
+  "rule R3: if is_flammable or is_corrosive then eye_protection == splash_goggles",
+  "rule R4: if (is_toxic or is_peroxide_former) and after_hours and not supervisor_approval then in_fume_hood",
+  "rule R5: if container_opened and is_peroxide_former and training_months_ago > 6 then not after_hours",
+  "rule R6: if is_toxic and after_hours and quantity_ml > 5 then not container_opened"
+ ]
+}

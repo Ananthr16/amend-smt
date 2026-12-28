@@ -1,0 +1,20 @@
+version = "1.0"
+
+[task]
+name = "amend-smt/ba086"
+version = "1"
+
+[metadata]
+difficulty = "basic"
+category = "formal-rules"
+tags = ["amend-smt", "eval", "building_access", "change_exception_number", "main"]
+domain = "building_access"
+split = "heldout"
+kind = "change_exception_number"
+
+[agent]
+timeout_sec = 600.0
+
+[verifier]
+timeout_sec = 120.0
+environment_mode = "shared"

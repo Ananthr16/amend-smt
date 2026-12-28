@@ -1,0 +1,15 @@
+{
+  "is_contractor":        {"type": "bool"},
+  "is_journalist":        {"type": "bool"},
+  "is_courier":   {"type": "bool"},
+  "is_job_applicant":     {"type": "bool"},
+  "visit_minutes":        {"type": "int", "min": 0, "max": 1440},
+  "has_escort":           {"type": "bool"},
+  "badge_type":           {"type": "enum", "values": ["no_badge", "paper_badge", "photo_badge"]},
+  "host_confirmed":       {"type": "bool"},
+  "side_entrance":        {"type": "bool"},
+  "carrying_camera":      {"type": "bool"},
+  "days_since_screening": {"type": "int", "min": 0, "max": 1000},
+  "lockdown_active":      {"type": "bool"},
+  "group_size":           {"type": "int", "min": 1, "max": 60}
+}

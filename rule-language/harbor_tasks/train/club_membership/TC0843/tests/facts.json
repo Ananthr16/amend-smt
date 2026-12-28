@@ -1,0 +1,15 @@
+{
+  "is_student":      {"type": "bool"},
+  "is_trial_member": {"type": "bool"},
+  "is_squad_player": {"type": "bool"},
+  "is_volunteer":    {"type": "bool"},
+  "guests_brought":  {"type": "int", "min": 0, "max": 15},
+  "waiver_signed":   {"type": "bool"},
+  "dues_settled":    {"type": "bool"},
+  "uses_pool":       {"type": "bool"},
+  "peak_session":    {"type": "bool"},
+  "membership_tier": {"type": "enum", "values": ["bronze", "silver", "gold"]},
+  "booking_channel": {"type": "enum", "values": ["phone", "front_desk", "app"]},
+  "class_signups":   {"type": "int", "min": 0, "max": 40},
+  "member_age":      {"type": "int", "min": 5, "max": 110}
+}

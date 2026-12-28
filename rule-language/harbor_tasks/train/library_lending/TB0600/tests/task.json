@@ -1,0 +1,22 @@
+{
+ "id": "TB0600",
+ "domain": "library_lending",
+ "split": "train",
+ "kind": "change_exception_number",
+ "tier": "basic",
+ "variant": "main",
+ "amendment": "Under the no-reserved-items rule for local-history titles lent to junior readers with unpaid fines, cross out loans of at most 3 weeks as the exempt ones and write loans of 2 weeks or less.",
+ "scope": "is_local_history and reader_type == junior and owes_fines and loan_weeks > 2 and loan_weeks <= 3",
+ "old": [
+  "rule R1: if owes_fines and (is_rare_edition or is_new_release) and titles_out > 4 then pickup_method == counter",
+  "rule R2: if is_reference_work and owes_fines and pickup_method == mail and titles_out > 4 then renewals_used <= 5",
+  "rule R3: if is_local_history and reader_type == junior and owes_fines and loan_weeks > 3 then not reserved_by_other",
+  "rule R4: if is_reference_work then kept_in_reading_room"
+ ],
+ "new": [
+  "rule R1: if owes_fines and (is_rare_edition or is_new_release) and titles_out > 4 then pickup_method == counter",
+  "rule R2: if is_reference_work and owes_fines and pickup_method == mail and titles_out > 4 then renewals_used <= 5",
+  "rule R3: if is_local_history and reader_type == junior and owes_fines and loan_weeks > 2 then not reserved_by_other",
+  "rule R4: if is_reference_work then kept_in_reading_room"
+ ]
+}

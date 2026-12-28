@@ -1,0 +1,19 @@
+{
+ "id": "XP103",
+ "domain": "expense_policy",
+ "split": "heldout",
+ "kind": "overlap_relaxation",
+ "tier": "hard",
+ "amendment": "The spending limit for travel or client expenses incurred on a weekend and from a non-preferred vendor is lifted for client expenses that are not also for travel whenever the claim includes an itemized receipt.",
+ "scope": "weekend_purchase and not preferred_vendor and is_client and not is_travel and has_receipt",
+ "old": [
+  "rule R1: if is_equipment and not preferred_vendor and not manager_signoff then not weekend_purchase",
+  "rule R2: if is_travel or is_client then payment_method == company_card",
+  "rule R3: if (is_travel or is_client) and weekend_purchase and not preferred_vendor then cost_dollars <= 750"
+ ],
+ "new": [
+  "rule R1: if is_equipment and not preferred_vendor and not manager_signoff then not weekend_purchase",
+  "rule R2: if is_travel or is_client then payment_method == company_card",
+  "rule R3: if weekend_purchase and not preferred_vendor and (is_travel or (is_client and not has_receipt)) then cost_dollars <= 750"
+ ]
+}

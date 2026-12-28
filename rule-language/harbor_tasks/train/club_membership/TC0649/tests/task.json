@@ -1,0 +1,22 @@
+{
+ "id": "TC0649",
+ "domain": "club_membership",
+ "split": "train",
+ "kind": "change_exception_number",
+ "tier": "basic",
+ "variant": "main",
+ "amendment": "The pass on the off-peak rule for students or trial members who book by phone covers members with 3 or fewer guests. It covered members with 2 or fewer guests before.",
+ "scope": "booking_channel == phone and (is_student or is_trial_member) and guests_brought > 2 and guests_brought <= 3",
+ "old": [
+  "rule R1: if booking_channel == phone and not dues_settled and (is_student or is_squad_player) and membership_tier != gold then not uses_pool",
+  "rule R2: if is_trial_member and uses_pool and peak_session and not dues_settled then booking_channel == app",
+  "rule R3: if booking_channel == phone and (is_student or is_trial_member) and guests_brought > 2 then not peak_session",
+  "rule R4: if is_volunteer and booking_channel == phone and uses_pool and not dues_settled then not peak_session"
+ ],
+ "new": [
+  "rule R1: if booking_channel == phone and not dues_settled and (is_student or is_squad_player) and membership_tier != gold then not uses_pool",
+  "rule R2: if is_trial_member and uses_pool and peak_session and not dues_settled then booking_channel == app",
+  "rule R3: if booking_channel == phone and (is_student or is_trial_member) and guests_brought > 3 then not peak_session",
+  "rule R4: if is_volunteer and booking_channel == phone and uses_pool and not dues_settled then not peak_session"
+ ]
+}

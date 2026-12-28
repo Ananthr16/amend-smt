@@ -1,0 +1,25 @@
+{
+ "id": "BA086",
+ "domain": "building_access",
+ "split": "heldout",
+ "kind": "change_exception_number",
+ "tier": "basic",
+ "amendment": "The exemption in the group-size limit for couriers present during a lockdown changes from visits of 10 minutes or less to visits of 30 minutes or less.",
+ "scope": "is_courier and lockdown_active and visit_minutes > 10 and visit_minutes <= 30",
+ "old": [
+  "rule R1: if is_contractor then not side_entrance",
+  "rule R2: if is_journalist then not side_entrance",
+  "rule R3: if is_courier and side_entrance then has_escort",
+  "rule R4: if side_entrance and lockdown_active and is_contractor and carrying_camera then badge_type == photo_badge",
+  "rule R5: if is_courier and lockdown_active and visit_minutes > 10 then group_size <= 6",
+  "rule R6: if carrying_camera and is_contractor and not host_confirmed then group_size <= 10"
+ ],
+ "new": [
+  "rule R1: if is_contractor then not side_entrance",
+  "rule R2: if is_journalist then not side_entrance",
+  "rule R3: if is_courier and side_entrance then has_escort",
+  "rule R4: if side_entrance and lockdown_active and is_contractor and carrying_camera then badge_type == photo_badge",
+  "rule R5: if is_courier and lockdown_active and visit_minutes > 30 then group_size <= 6",
+  "rule R6: if carrying_camera and is_contractor and not host_confirmed then group_size <= 10"
+ ]
+}

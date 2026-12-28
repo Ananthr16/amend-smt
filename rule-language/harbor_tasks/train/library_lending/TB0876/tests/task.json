@@ -1,0 +1,30 @@
+{
+ "id": "TB0876",
+ "domain": "library_lending",
+ "split": "train",
+ "kind": "remove_exception",
+ "tier": "basic",
+ "variant": "main",
+ "amendment": "After a review of the lending terms, the library is done exempting items used only in the reading room under the loan-length cap for local-history titles.",
+ "scope": "is_local_history and kept_in_reading_room",
+ "old": [
+  "rule R1: if is_reference_work and pickup_method != counter then reader_type == researcher",
+  "rule R2: if (is_rare_edition or is_reference_work) and reserved_by_other and owes_fines then kept_in_reading_room",
+  "rule R3: if owes_fines and (is_new_release or is_local_history) and not deposit_paid then titles_out <= 8",
+  "rule R4: if is_new_release and not deposit_paid then not owes_fines",
+  "rule R5: if reader_type == junior and is_reference_work then titles_out <= 5",
+  "rule R6: if is_rare_edition and reserved_by_other and titles_out > 3 then reader_type == researcher",
+  "rule R7: if owes_fines and reader_type == junior and (is_rare_edition or is_new_release or is_reference_work or is_local_history) then pickup_method == counter",
+  "rule R8: if is_local_history and not kept_in_reading_room then loan_weeks <= 6"
+ ],
+ "new": [
+  "rule R1: if is_reference_work and pickup_method != counter then reader_type == researcher",
+  "rule R2: if (is_rare_edition or is_reference_work) and reserved_by_other and owes_fines then kept_in_reading_room",
+  "rule R3: if owes_fines and (is_new_release or is_local_history) and not deposit_paid then titles_out <= 8",
+  "rule R4: if is_new_release and not deposit_paid then not owes_fines",
+  "rule R5: if reader_type == junior and is_reference_work then titles_out <= 5",
+  "rule R6: if is_rare_edition and reserved_by_other and titles_out > 3 then reader_type == researcher",
+  "rule R7: if owes_fines and reader_type == junior and (is_rare_edition or is_new_release or is_reference_work or is_local_history) then pickup_method == counter",
+  "rule R8: if is_local_history then loan_weeks <= 6"
+ ]
+}

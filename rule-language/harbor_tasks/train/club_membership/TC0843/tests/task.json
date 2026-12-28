@@ -1,0 +1,22 @@
+{
+ "id": "TC0843",
+ "domain": "club_membership",
+ "split": "train",
+ "kind": "remove_exception",
+ "tier": "basic",
+ "variant": "main",
+ "amendment": "The club quits excusing members with an app booking from the gold-only rule for trial members.",
+ "scope": "is_trial_member and booking_channel == app",
+ "old": [
+  "rule R1: if uses_pool and is_squad_player then dues_settled",
+  "rule R2: if is_trial_member and booking_channel != app then membership_tier == gold",
+  "rule R3: if booking_channel == phone and is_volunteer then not peak_session",
+  "rule R4: if (is_student or is_squad_player) and peak_session and uses_pool and not dues_settled then waiver_signed"
+ ],
+ "new": [
+  "rule R1: if uses_pool and is_squad_player then dues_settled",
+  "rule R2: if is_trial_member then membership_tier == gold",
+  "rule R3: if booking_channel == phone and is_volunteer then not peak_session",
+  "rule R4: if (is_student or is_squad_player) and peak_session and uses_pool and not dues_settled then waiver_signed"
+ ]
+}

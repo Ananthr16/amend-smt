@@ -1,0 +1,25 @@
+{
+ "id": "BA028",
+ "domain": "building_access",
+ "split": "heldout",
+ "kind": "add_exception",
+ "tier": "basic",
+ "amendment": "If the visit has been confirmed by the host, the escort rule for visitors present during a lockdown who are contractors or couriers does not have to be followed any longer.",
+ "scope": "(is_contractor or is_courier) and lockdown_active and host_confirmed",
+ "old": [
+  "rule R1: if (is_contractor or is_courier) and lockdown_active and carrying_camera then has_escort",
+  "rule R2: days_since_screening <= 120",
+  "rule R3: if is_journalist and lockdown_active and side_entrance and days_since_screening > 60 then not carrying_camera",
+  "rule R4: if is_contractor then not lockdown_active",
+  "rule R5: if (is_journalist or is_courier) and carrying_camera and not has_escort then visit_minutes <= 15",
+  "rule R6: if side_entrance and carrying_camera and is_job_applicant then not lockdown_active"
+ ],
+ "new": [
+  "rule R1: if (is_contractor or is_courier) and lockdown_active and carrying_camera and not host_confirmed then has_escort",
+  "rule R2: days_since_screening <= 120",
+  "rule R3: if is_journalist and lockdown_active and side_entrance and days_since_screening > 60 then not carrying_camera",
+  "rule R4: if is_contractor then not lockdown_active",
+  "rule R5: if (is_journalist or is_courier) and carrying_camera and not has_escort then visit_minutes <= 15",
+  "rule R6: if side_entrance and carrying_camera and is_job_applicant then not lockdown_active"
+ ]
+}

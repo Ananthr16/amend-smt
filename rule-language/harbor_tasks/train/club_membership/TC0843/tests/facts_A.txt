@@ -1,0 +1,15 @@
+# Club-membership facts, Notation A (train split).  One situation = one member coming to the sports club for one session.
+# A member can be several things at once, so each is its own true/false fact.
+fact is_student: bool
+fact is_trial_member: bool
+fact is_squad_player: bool
+fact is_volunteer: bool
+fact guests_brought: int 0..15
+fact waiver_signed: bool
+fact dues_settled: bool
+fact uses_pool: bool
+fact peak_session: bool
+fact membership_tier: one of bronze, silver, gold
+fact booking_channel: one of phone, front_desk, app
+fact class_signups: int 0..40
+fact member_age: int 5..110

@@ -1,0 +1,30 @@
+{
+ "id": "TL0416",
+ "domain": "lab_safety",
+ "split": "train",
+ "kind": "add_exception",
+ "tier": "basic",
+ "variant": "main",
+ "amendment": "Effective immediately, the ban on after-hours work with corrosive or toxic chemicals stops applying if the work is done inside a fume hood.",
+ "scope": "(is_corrosive or is_toxic) and in_fume_hood",
+ "old": [
+  "rule R1: if is_corrosive or is_toxic then not after_hours",
+  "rule R2: if container_opened and working_alone and is_toxic and quantity_ml > 25 then in_fume_hood",
+  "rule R3: if (is_flammable or is_toxic) and not in_fume_hood then quantity_ml <= 250",
+  "rule R4: if is_flammable and working_alone and container_opened then not after_hours",
+  "rule R5: if container_opened then training_months_ago <= 3",
+  "rule R6: if is_peroxide_former and quantity_ml > 10 then not container_opened",
+  "rule R7: if (is_corrosive or is_peroxide_former) and working_alone then eye_protection == splash_goggles",
+  "rule R8: if is_peroxide_former and container_opened and not supervisor_approval then months_since_peroxide_test <= 2"
+ ],
+ "new": [
+  "rule R1: if (is_corrosive or is_toxic) and not in_fume_hood then not after_hours",
+  "rule R2: if container_opened and working_alone and is_toxic and quantity_ml > 25 then in_fume_hood",
+  "rule R3: if (is_flammable or is_toxic) and not in_fume_hood then quantity_ml <= 250",
+  "rule R4: if is_flammable and working_alone and container_opened then not after_hours",
+  "rule R5: if container_opened then training_months_ago <= 3",
+  "rule R6: if is_peroxide_former and quantity_ml > 10 then not container_opened",
+  "rule R7: if (is_corrosive or is_peroxide_former) and working_alone then eye_protection == splash_goggles",
+  "rule R8: if is_peroxide_former and container_opened and not supervisor_approval then months_since_peroxide_test <= 2"
+ ]
+}

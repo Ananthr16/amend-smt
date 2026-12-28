@@ -1,0 +1,21 @@
+{
+ "id": "BA143",
+ "domain": "building_access",
+ "split": "heldout",
+ "kind": "cross_cutting_extension",
+ "tier": "hard",
+ "amendment": "Journalists now fall under every rule that covers job applicants.",
+ "scope": "is_journalist",
+ "old": [
+  "rule R1: if is_job_applicant and visit_minutes > 60 then not carrying_camera",
+  "rule R2: if is_contractor and side_entrance then not carrying_camera",
+  "rule R3: if carrying_camera and (is_contractor or is_job_applicant) and not host_confirmed then days_since_screening <= 120",
+  "rule R4: if carrying_camera and is_courier then not side_entrance"
+ ],
+ "new": [
+  "rule R1: if (is_journalist or is_job_applicant) and visit_minutes > 60 then not carrying_camera",
+  "rule R2: if is_contractor and side_entrance then not carrying_camera",
+  "rule R3: if carrying_camera and (is_contractor or is_journalist or is_job_applicant) and not host_confirmed then days_since_screening <= 120",
+  "rule R4: if carrying_camera and is_courier then not side_entrance"
+ ]
+}

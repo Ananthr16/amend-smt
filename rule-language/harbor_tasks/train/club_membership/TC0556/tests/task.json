@@ -1,0 +1,22 @@
+{
+ "id": "TC0556",
+ "domain": "club_membership",
+ "split": "train",
+ "kind": "add_exception",
+ "tier": "basic",
+ "variant": "main",
+ "amendment": "Any time the member owes no dues and is no older than 14, coaches overlook the waiver rule for students or volunteers on the bronze tier.",
+ "scope": "(is_student or is_volunteer) and membership_tier == bronze and dues_settled and member_age <= 14",
+ "old": [
+  "rule R1: if (is_student or is_volunteer) and membership_tier == bronze then waiver_signed",
+  "rule R2: if peak_session and not dues_settled then booking_channel == app",
+  "rule R3: if (is_squad_player or is_volunteer) and peak_session then dues_settled",
+  "rule R4: if peak_session and (is_student or is_trial_member or is_squad_player or is_volunteer) then class_signups <= 4"
+ ],
+ "new": [
+  "rule R1: if (is_student or is_volunteer) and membership_tier == bronze and not (dues_settled and member_age <= 14) then waiver_signed",
+  "rule R2: if peak_session and not dues_settled then booking_channel == app",
+  "rule R3: if (is_squad_player or is_volunteer) and peak_session then dues_settled",
+  "rule R4: if peak_session and (is_student or is_trial_member or is_squad_player or is_volunteer) then class_signups <= 4"
+ ]
+}

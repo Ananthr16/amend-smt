@@ -1,0 +1,22 @@
+{
+ "id": "TC0767",
+ "domain": "club_membership",
+ "split": "train",
+ "kind": "overlap_relaxation",
+ "tier": "hard",
+ "variant": "main",
+ "amendment": "Following a members' vote, when the member owes no dues, squad players who are not volunteers as well are off the hook for the guest cap for squad players or volunteers who book by phone at peak time.",
+ "scope": "peak_session and booking_channel == phone and is_squad_player and not is_volunteer and dues_settled",
+ "old": [
+  "rule R1: if uses_pool and is_volunteer and member_age > 12 then booking_channel == app",
+  "rule R2: if (is_student or is_squad_player) and membership_tier == bronze and not waiver_signed then class_signups <= 8",
+  "rule R3: if not dues_settled and is_trial_member then class_signups <= 2",
+  "rule R4: if (is_squad_player or is_volunteer) and peak_session and booking_channel == phone then guests_brought <= 6"
+ ],
+ "new": [
+  "rule R1: if uses_pool and is_volunteer and member_age > 12 then booking_channel == app",
+  "rule R2: if (is_student or is_squad_player) and membership_tier == bronze and not waiver_signed then class_signups <= 8",
+  "rule R3: if not dues_settled and is_trial_member then class_signups <= 2",
+  "rule R4: if peak_session and booking_channel == phone and (is_volunteer or (is_squad_player and not dues_settled)) then guests_brought <= 6"
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "id": "TL0724",
+ "domain": "lab_safety",
+ "split": "train",
+ "kind": "overlap_relaxation",
+ "tier": "hard",
+ "variant": "main",
+ "amendment": "Effective immediately, for corrosive chemicals that are not also toxic, the lab waives the splash-goggles rule for corrosive or toxic chemicals in opened containers when at most 200 mL is involved.",
+ "scope": "container_opened and is_corrosive and not is_toxic and quantity_ml <= 200",
+ "old": [
+  "rule R1: if container_opened and after_hours and is_flammable and working_alone then in_fume_hood",
+  "rule R2: if working_alone and is_peroxide_former then not after_hours",
+  "rule R3: if (is_corrosive or is_toxic) and container_opened then eye_protection == splash_goggles",
+  "rule R4: if (is_flammable or is_peroxide_former) and working_alone then not container_opened"
+ ],
+ "new": [
+  "rule R1: if container_opened and after_hours and is_flammable and working_alone then in_fume_hood",
+  "rule R2: if working_alone and is_peroxide_former then not after_hours",
+  "rule R3: if container_opened and (is_toxic or (is_corrosive and quantity_ml > 200)) then eye_protection == splash_goggles",
+  "rule R4: if (is_flammable or is_peroxide_former) and working_alone then not container_opened"
+ ]
+}
