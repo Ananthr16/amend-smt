@@ -1,0 +1,2 @@
+{"step": 0, "dev_mean": 0.36, "dev_ci95": 0.08131548736156283, "dev_k": 4, "dev_truncated": 0.0025, "est_cost": 0.0799575, "seconds": 11.694557189941406}
+{"step": 3, "dev_mean": 0.385, "dev_ci95": 0.079536335638931, "dev_k": 4, "dev_truncated": 0.0025, "est_cost": 0.08116751999999999, "seconds": 10.101858854293823}

@@ -1,0 +1,23 @@
+{
+ "cmd": "train",
+ "name": "pilot",
+ "steps": 3,
+ "groups": 16,
+ "group_size": 8,
+ "max_tries": 4,
+ "mix": "main=5,easy=7,plain=3,nochange=1",
+ "lr": 1e-05,
+ "rank": 32,
+ "temperature": 1.0,
+ "max_tokens": 1024,
+ "dev_file": "tasks_dev_airline_baggage.jsonl",
+ "dev_every": 3,
+ "dev_k": 4,
+ "eval_temperature": 0.7,
+ "save_every": 10,
+ "max_cost": 40.0,
+ "resume": null,
+ "seed": 20261226,
+ "grader_workers": 2,
+ "dry_run": false
+}

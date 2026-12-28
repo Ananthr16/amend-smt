@@ -1,0 +1,11 @@
+{"step": 0, "dev_mean": 0.3575, "dev_ci95": 0.07948600728137849, "dev_k": 4, "dev_truncated": 0.0025, "est_cost": 0.08036754, "seconds": 10.843313932418823}
+{"step": 10, "dev_mean": 0.455, "dev_ci95": 0.08426250229449213, "dev_k": 4, "dev_truncated": 0.0, "est_cost": 0.08110822499999999, "seconds": 5.727384090423584}
+{"step": 20, "dev_mean": 0.5375, "dev_ci95": 0.08540460742663109, "dev_k": 4, "dev_truncated": 0.0, "est_cost": 0.08128611, "seconds": 4.519953012466431}
+{"step": 30, "dev_mean": 0.5875, "dev_ci95": 0.08625231661359664, "dev_k": 4, "dev_truncated": 0.005, "est_cost": 0.08248406999999999, "seconds": 11.441768884658813}
+{"step": 40, "dev_mean": 0.6075, "dev_ci95": 0.08925915678913324, "dev_k": 4, "dev_truncated": 0.005, "est_cost": 0.08270717999999999, "seconds": 12.05759310722351}
+{"step": 50, "dev_mean": 0.655, "dev_ci95": 0.08748215171500337, "dev_k": 4, "dev_truncated": 0.02, "est_cost": 0.090275835, "seconds": 12.32631802558899}
+{"step": 60, "dev_mean": 0.7, "dev_ci95": 0.0815180465859672, "dev_k": 4, "dev_truncated": 0.105, "est_cost": 0.13345666499999997, "seconds": 14.409627914428711}
+{"step": 70, "dev_mean": 0.7275, "dev_ci95": 0.07974189360655787, "dev_k": 4, "dev_truncated": 0.1325, "est_cost": 0.15703295999999997, "seconds": 14.596435070037842}
+{"step": 80, "dev_mean": 0.75, "dev_ci95": 0.07403425360649425, "dev_k": 4, "dev_truncated": 0.11, "est_cost": 0.17663347499999996, "seconds": 18.20548391342163}
+{"step": 90, "dev_mean": 0.805, "dev_ci95": 0.0680890059207265, "dev_k": 4, "dev_truncated": 0.11, "est_cost": 0.19847413499999997, "seconds": 15.297993183135986}
+{"step": 100, "dev_mean": 0.8425, "dev_ci95": 0.05728533138526119, "dev_k": 4, "dev_truncated": 0.0875, "est_cost": 0.19656664499999998, "seconds": 17.753315687179565}
