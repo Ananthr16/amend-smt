@@ -1,3 +1,19 @@
 __pycache__/
 *.pyc
 .DS_Store
+
+# secrets: never commit
+.env
+*.env
+tinker_key.env
+.venv/
+
+# local-only outputs
+rule-language/harbor_tasks_full/
+rule-language/runs/harbor_check/
+rule-language/runs/test/
+rule-language/runs/*/merged_train_*.jsonl
+rule-language/runs_results.tgz
+rule-language/harbor_tasks.zip
+rule-language/harbor_tasks_full.zip
+__pycache__/
