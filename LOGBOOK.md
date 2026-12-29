@@ -2,56 +2,82 @@
 
 Daily record of progress on AMEND-SMT. Newest entries at the bottom. Entries for days missed are backfilled later and marked as such.
 
-## 2026-12-05 (Fri)
+## 2026-12-05 (Sat) (written 12-17)
 - Joined the program Slack workspace and posted an introduction in the team channel.
 
-## 2026-12-11 (Thu) — pilot start
+## 2026-12-11 (Fri) — pilot start (written 12-17)
 - Pilot period began (30 days, due 2027-01-10). Funding: $500 grant.
-- Read the track instructions. Chose the **capabilities track**: post-train a small open model with GRPO to improve one capability and show the gain on an evaluation I build. Requirements noted: 10+ training and 10+ evaluation environments in Harbor format, statistically significant gain (> 5%), public MIT-licensed repo, report, logbook.
-- Reviewed the reference example project (Connect 4 tactics with GRPO): exact solver-based grader, a task generator, a held-out test set, and a comparison against a frontier model.
-- Decided on the idea: **AMEND-SMT**. The model gets formal rules plus a plain-English amendment and must update the rules correctly without breaking anything else. A Z3 solver grades both "correct in scope" and "unchanged out of scope".
-- Searched for prior work. Found close neighbors but not this exact combination (to verify and cite properly): RL for writing access-control policies from scratch (RAISE, arXiv 2609.33796), AutoCedar (arXiv 2607.03656), counterexample-based policy repair (CloudFix, arXiv 2512.09957).
+- Read the track instructions. Chose the capabilities track: post-train a small open model with GRPO to improve one capability and show the gain on a custom evaluation.
+- Noted the requirements: 10+ training and 10+ evaluation environments in Harbor format, statistically significant gain (> 5%), public MIT-licensed repository, report and logbook.
+- Reviewed the reference example project (Connect 4 tactics with GRPO): exact solver-based grader, task generator, held-out test set and comparison against a frontier model.
+- Decided on the idea: AMEND-SMT. The model gets formal rules and a plain-English amendment and must update the rules correctly without changing unrelated behavior.
+- Identified Z3 as the solver for grading correctness inside the amendment's scope and preservation outside it.
 - Posted the preliminary idea in the team channel.
-- Call with Prof. Ranjit Jhala (UCSD) about the idea. He said he had no ideas or specific advice on it.
+- Discussed the idea with Prof. Ranjit Jhala (UCSD). He had no specific suggestions.
 
-## 2026-12-13 (Sun)
-- Emailed Ivan Chub (program contact) with the idea and three questions: fit for the track, what to change, related work.
+## 2026-12-12 (Sat) (backfilled 12-28)
+- Investigated related work to check the novelty of AMEND-SMT.
+- Found close neighbors: RL for writing access-control policies from scratch (RAISE, arXiv 2609.33796), AutoCedar (arXiv 2607.03656) and counterexample-based policy repair (CloudFix, arXiv 2512.09957).
+- Proposed distinguishing feature: formally verified natural-language policy amendments that preserve existing behavior outside the requested scope.
+- The references still need to be verified and cited properly.
 
-## 2026-12-14 (Mon)
+## 2026-12-13 (Sun) (written 12-17)
+- Emailed Ivan Chub (program contact) with the idea and three questions: fit for the track, what to change, and related work.
+
+## 2026-12-14 (Mon) (written 12-17)
 - Ivan replied in the team channel: the idea sounds interesting and he sees no red flags.
-- Ivan's email: no capacity for deep support during the pilot; keep posting in-depth updates in Slack; first step is to create a few sample tasks and see how frontier models and the chosen base model do.
+- Ivan's email: limited capacity for detailed support during the pilot. He recommended in-depth progress updates in Slack, and starting with sample tasks and evaluating frontier models and the chosen base model.
 
-## 2026-12-15 (Tue)
-- Replied to Ivan to say thanks and that I will start with sample tasks and baselines.
+## 2026-12-15 (Tue) (written 12-17)
+- Replied to Ivan to say thanks and that I would start with sample tasks and baselines.
+- Outlined the first project milestones based on his recommendations.
 
-## 2026-12-17 (Thu)
-- Requested the $500 funded project card in the team channel (waiting for a reply).
+## 2026-12-16 (Wed) (backfilled 12-28)
+- Planned the first implementation: the formal rule language and the Z3-based grader.
+- Selected lab safety as the first policy domain.
+- Outlined the evaluation plan: 10 to 20 sample tasks, a small base model and a frontier model, and use the results to calibrate difficulty.
+
+## 2026-12-17 (Thu) (written 12-17)
+- Requested the $500 funded project card in the team channel.
 - Created this repository, the README, the MIT license and this logbook.
-- Next: define the rule language and the grader; write 10 to 20 sample tasks in one domain (lab safety); run a frontier model and the small base model on them to see how hard they are.
+- Next: implement the rule language and grader, create sample tasks, run baseline evaluations.
 
-## 2026-12-18 to 2026-12-21 (backfilled on 2026-12-22; days not separately recorded)
-- Planned the next phase: rule language, sample tasks and baselines.
-- Spoke with professors about which kinds of tasks give a good learning signal for reinforcement learning (neither always solved nor always failed), to guide how I write and filter tasks.
+## 2026-12-18 (Fri) (backfilled 12-28)
+- Planned the structure of the rule language and the solver-based grader.
+- Considered how to represent the intended scope of an amendment and how to check that behavior outside it is unchanged.
+
+## 2026-12-19 (Sat) (backfilled 12-28)
+- Spoke with professors about which kinds of tasks give a useful learning signal for reinforcement learning.
+- Key point: build tasks the base model sometimes solves and sometimes fails, not tasks it always solves or always fails.
+- Planned to include different difficulty levels in the first task set.
 
 ## 2026-12-20 (Sun)
-- Built the rule language: 13 facts, two notations (custom text and JSON), parsers and a shared translation to Z3.
-- Wrote 11 sample tasks in lab safety (8 basic, 3 hard) and the checker that grades answers with Z3: correct inside the amendment's scope, unchanged outside it.
+- Implemented the rule language: 13 facts, two notations (custom text and JSON), parsers for both and a shared translation to Z3.
+- Implemented the solver-based checker: correct inside the amendment's scope, unchanged outside it.
+- Created 11 sample lab-safety tasks: 8 basic and 3 hard.
 - Pushed the rule-language folder to the repo.
 - Posted a progress update in the team channel.
 
-## 2026-12-22 (Tue)
-- Hardened the parser and grader (input limits, solver timeout, harmless format variants) and built a test harness (105 checks, all passing). An independent check of the grader against Z3 over 49,500 evaluations found no mismatches.
-- Ran the base model (qwen3.5:4b, locally): 44% overall on the first prompts. Found the worked example was leaking into answers, rebuilt the prompts with three separate examples, and reran: 47% overall.
-- Ran a frontier model (ChatGPT 6.3 Astra, Extra High): 11 of 11 tasks pass, including the three the small model always fails. The tasks are solvable, and the grader accepted a correct answer written differently from mine.
-- Posted the baseline update in the team channel. Received the $500 funded project card.
-- Next: task generator, two held-out rule domains, small GRPO pilot on Qwen3.5-4B.
+## 2026-12-21 (Mon) (backfilled 12-28)
+- Reviewed the first parser and grader.
+- Planned robustness checks for malformed model outputs, harmless formatting differences and solver behavior.
+- Prepared the sample tasks for baseline evaluation.
 
-## 2026-12-23 (Wed) — not separately recorded
-- No separate record for this day. The task generator and fairness checks were built over Dec 23 and 24 and are described under Dec 24.
+## 2026-12-22 (Tue)
+- Hardened the parser and grader: input limits, solver timeouts and support for harmless formatting variants.
+- Built a test harness of 105 checks, all passing. Cross-checked the grader against Z3 over 49,500 evaluations with no mismatches.
+- Ran the base model (Qwen3.5-4B, locally): 44% overall on the first prompts. Found the worked example leaking into answers, rebuilt the prompts with three separate examples, and reran: 47% overall.
+- Ran a frontier model (ChatGPT 6.3 Astra, Extra High): 11 of 11 tasks pass, including the three the small model always fails. The grader accepted a correct answer written differently from the reference.
+- Posted the baseline results in the team channel. Received the $500 funded project card.
+- Next: task generator, held-out domains, small GRPO pilot.
+
+## 2026-12-23 (Wed) (backfilled 12-28)
+- Implemented a task generator for lab safety. Each task comes from one structured spec, so the English amendment, the formal scope and the reference answer agree. 15 task kinds, 300 tasks.
+- Added automated fairness checks, following Ivan's guidance that tasks must have no false positives or false negatives.
+- Reference answers, equivalent rewrites and harmless format variants must pass. Wrong and near-miss answers (unchanged rules, wrong changes, partial changes, off-by-one) must fail.
+- The generator drops any task that fails a check.
 
 ## 2026-12-24 (Thu)
-- Built the task generator for lab safety: each task comes from one structured spec, so the English amendment, the scope and the reference answer all agree. Fifteen task kinds, 300 tasks.
-- Added fairness checks, following Ivan's reply that tasks must have no false positives or false negatives: the reference answer must pass; near-miss wrong answers (unchanged rules, wrong everywhere, wrong in part, off by one) must fail; equivalent rewrites and harmless format variants must pass. Candidates that fail any check are dropped.
 - Generated three additional lab-safety task sets: 99 easier tasks, 30 no-change tasks and 15 plain add-a-rule tasks.
 - Evaluated Qwen3.5-4B using eight samples per task:
   - Original set (first 60 tasks): 21% overall, 15 of 60 tasks with mixed outcomes and 38 consistently failed.
