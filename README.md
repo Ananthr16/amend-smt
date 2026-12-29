@@ -2,16 +2,16 @@
 
 Training a small language model with reinforcement learning (GRPO) to **amend formal rules from a plain-English change, without breaking anything else**, graded by an SMT solver.
 
-**Status: early work in progress (started December 2026).** Nothing here is a result yet.
+**Status (2026-12-28):** two training runs finished. Held-out accuracy of Qwen3.5-4B rose from about 0.30 to about 0.83 on two policy domains it never saw in training. The report is still being written.
 
 ## The task
 
 The model is given:
 
-1. a working set of formal rules (for example, lab-safety testing rules written as logic formulas), and
-2. a plain-English amendment, such as: *"Peroxide-forming solvents must now be tested every 3 months instead of 6, except in sealed ampoules."*
+1. a working set of formal rules (for example, building-access rules written as logic formulas), and
+2. a plain-English amendment, such as: *"Visitors with a staff escort lose their exemption."*
 
-It must output the updated rules.
+It must output the complete updated rules inside a `<rules>` block.
 
 ## How answers are graded
 
@@ -20,27 +20,72 @@ An SMT solver (Z3) checks two things over **all possible inputs**, not a handful
 - **In scope:** the new rules do what the amendment says wherever the amendment applies.
 - **Out of scope:** the new rules are logically identical to the old rules everywhere the amendment does not apply.
 
-Both checks must pass for full credit. Keeping them separate lets us measure collateral damage on its own.
+A reply scores 1 only if both checks pass, otherwise 0. A reply cut off at the length cap scores 0. Answers that are logically correct but written differently from the reference are accepted. Keeping the two checks separate lets us measure collateral damage on its own.
 
-## Plan
+## Results
 
-- Build a task generator that produces rule sets and amendments with a known correct answer.
-- Create 10+ training and 10+ evaluation tasks in [Harbor](https://www.harborframework.com/) format, with held-out rule domains for evaluation.
-- Measure baselines (a small open model and a frontier model) before training.
-- Train a small open model with GRPO and evaluate it on held-out tasks.
-- Report the results, the spend, and everything needed to reproduce them.
+Qwen3.5-4B, LoRA rank 32, trained with GRPO on Tinker for 100 steps per run. Trained on three domains (lab safety, library lending, club membership); one more domain (airline baggage) was used only to monitor training. The two held-out domains were never used for training, filtering or choosing a checkpoint, and each was tested once per run: 150 tasks, 8 replies per task, temperature 0.7. Intervals are 95%.
 
-## Repository layout (planned)
+| Held-out domain | Base model | Run 1 | Run 2 (different seed) |
+|---|---|---|---|
+| Building access | 0.315 (+/- 0.062) | **0.844** (+/- 0.049) | **0.847** (+/- 0.046) |
+| Expense policy | 0.297 (+/- 0.059) | **0.819** (+/- 0.052) | **0.818** (+/- 0.048) |
+
+The paired gain over the base model is about +0.52 on both domains in both runs (95% interval about +/- 0.06). Each run cost about $18 on Tinker.
+
+Known weaknesses:
+
+- Tasks where an exemption passes from one condition to another (`replace_exception`) are still mostly failed. The model tends to keep the old exemption and add the new one.
+- 5% to 8% of replies run past the 1,024-token cap and score 0. Most of them contain a correct-looking answer followed by extra text.
+- The tasks are synthetic and built from a modest number of hand-written sentence shapes. The adapter has not been tested on real policy documents.
+
+Trained adapter (run 1): https://huggingface.co/A-ramkumar-16/amend-smt-qwen3.5-4b-run1
+
+## Repository layout
+
+Everything lives in `rule-language/`.
+
+| Path | What it is |
+|---|---|
+| `language.md`, `notation_a.py`, `notation_b.py`, `to_z3.py`, `check.py` | The rule language, parsers, translation to Z3, and the grader |
+| `domain_*.py`, `generator*.py` | Five policy domains and the task generators. Each task comes from one structured spec, so the amendment, the scope and the reference answer agree. Every task passes fairness gates (reference passes; wrong and near-miss answers fail; harmless rewrites pass) |
+| `tasks_*.jsonl` | Task files: 3,000 training tasks, the dev set, and the held-out sets (`tasks_heldout_*`, **for evaluation only**) |
+| `train_grpo.py`, `keep_running.sh` | GRPO training and evaluation on Tinker, with resume support |
+| `runs/` | Logs and results of every run: per-step training logs, dev scores, rollouts, held-out evaluations |
+| `export_harbor.py`, `verify_harbor.py`, `harbor_tasks/` | Export to [Harbor](https://www.harborframework.com/) format. `harbor_tasks/` holds 24 starter tasks; `export_harbor.py --full` writes all 600 (300 train, 300 eval) |
+| `harbor_manifest_full.json` | A SHA-256 for every one of the 600 Harbor tasks |
+| `test_*.py`, `test_*_output.txt` | Tests and their last output |
+| `README.md` (in that folder) | File-by-file guide |
+
+`LOGBOOK.md` in this folder's parent is the daily log.
+
+## Reproduce
+
+Requires Python 3.12, a Tinker account, and `z3-solver` (the exact version is pinned in `setup_mac.sh`). Run from `rule-language/`.
 
 ```
-LOGBOOK.md     daily progress log
-tasks/         Harbor-format training and evaluation tasks
-generator/     task generator and ground-truth builder
-grader/        solver-based checker
-training/      GRPO training scripts and settings
-results/       baselines, evaluations, and the final report
+./setup_mac.sh                      # makes .venv and installs dependencies
+# put your key in tinker_key.env as TINKER_API_KEY=...   (this file is gitignored; never commit it)
+.venv/bin/python check_tinker.py    # confirms the connection
+
+# tests (no network needed)
+.venv/bin/python test_generator_train.py --quick
+.venv/bin/python train_grpo.py train --name test --steps 2 --dry-run
+
+# baseline and held-out evaluation
+.venv/bin/python train_grpo.py eval --name base-building --file tasks_heldout_building_access.jsonl --k 8
+
+# training (about $18)
+./keep_running.sh run1 100
+.venv/bin/python train_grpo.py eval --name run1-building --file tasks_heldout_building_access.jsonl --k 8 --model-path <tinker:// sampler path from runs/run1/checkpoint_final.json>
 ```
+
+Settings used: learning rate 1e-5, LoRA rank 32, training temperature 1.0, up to 1,024 new tokens, 16 kept groups of 8 replies per step, task mix main 5 / easy 7 / plain 3 / no-change 1, seeds 20261226 (run 1) and 20261227 (run 2). Training data is regenerated deterministically from fixed seeds; `train_manifest.json` lists every file with its seed and count.
+
+## Held-out rule
+
+Held-out tasks must never be used to train, filter, or tune anything. The generators and the harness refuse to mix a held-out task file with training tasks.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). The base model Qwen3.5-4B is not covered by this license and is used under its own terms.
