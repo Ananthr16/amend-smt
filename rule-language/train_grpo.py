@@ -238,13 +238,14 @@ def load_train_records(run_dir):
 class Streams:
     """One shuffled stream per task type, domains interleaved; each stream wraps around if it runs out."""
 
-    def __init__(self, records, mix, seed):
+    def __init__(self, records, mix, seed, focus_kind=None):
         self.mix, self.pos, self.order, self.wraps = mix, {}, {}, {}
         rng = random.Random(seed)
         for var in mix:
             by_dom = {}
             for r in records:
-                if r["variant"] == var:
+                # "focus" is a pseudo task type: every training task of one kind, whatever its variant
+                if (r["kind"] == focus_kind) if var == "focus" else (r["variant"] == var):
                     by_dom.setdefault(r["domain"], []).append(r["id"])
             for ids in by_dom.values():
                 rng.shuffle(ids)
@@ -333,7 +334,8 @@ async def train(a):
 
     mix = {k: int(v) for k, v in (x.split("=") for x in a.mix.split(","))}
     assert sum(mix.values()) == a.groups, f"mix {mix} must add up to --groups {a.groups}"
-    streams = Streams(records, mix, a.seed + a.start_step)
+    assert ("focus" in mix) == bool(a.focus_kind), "use --focus-kind together with focus=N in --mix"
+    streams = Streams(records, mix, a.seed + a.start_step, a.focus_kind)
     cache, dev_cache = {}, {}
     steps_f = open(os.path.join(run_dir, "steps.jsonl"), "a", encoding="utf-8")
     dev_f = open(os.path.join(run_dir, "dev.jsonl"), "a", encoding="utf-8")
@@ -368,7 +370,8 @@ async def train(a):
                     attempts[v] += 1
             if not batch:
                 break
-            res = await asyncio.gather(*[rollout(be, grader, t, a.group_size, params, cache) for _, t in batch])
+            res = await asyncio.gather(*[rollout(be, grader, t, a.focus_group_size if v == "focus" else a.group_size, params, cache)
+                                         for v, t in batch])
             for (v, t), (prompt, rs) in zip(batch, res):
                 tried += 1
                 rollouts.append((t, rs))
@@ -480,6 +483,8 @@ def main():
     t.add_argument("--group-size", type=int, default=8)
     t.add_argument("--max-tries", type=int, default=4, help="tasks tried per kept group, at most")
     t.add_argument("--mix", default="main=5,easy=7,plain=3,nochange=1", help="kept groups per step by task type")
+    t.add_argument("--focus-kind", default=None, help="task kind for the extra 'focus' type in --mix, e.g. replace_exception")
+    t.add_argument("--focus-group-size", type=int, default=24, help="replies per group for the focus type (bigger, so a rare success shows up)")
     t.add_argument("--lr", type=float, default=1e-5)
     t.add_argument("--rank", type=int, default=32)
     t.add_argument("--temperature", type=float, default=1.0)

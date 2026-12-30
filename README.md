@@ -40,6 +40,8 @@ Larger untrained models from the same family, on the same tasks and settings (th
 
 The trained 4B model beats the untrained 397B model by about +0.14 to +0.16 (paired 95% interval about +/- 0.07). The 397B model does better than our runs on `replace_exception` tasks (0.40 against 0.06 and 0.24 on building access). Models were run with thinking off, so larger models with thinking on may score higher. No frontier API model was tested.
 
+**Run 3 (targeted at `replace_exception`, a negative result overall).** Same recipe as run 1, except 4 of the 16 groups per step came only from `replace_exception` tasks, with 16 replies each. It learned that kind (training reward 0.00 to 0.27, against 0.06 to 0.09 in runs 1 and 2), and on the held-out domains `replace_exception` rose to 0.34 / 0.45 (run 1: 0.06 / 0.21). But everything else got worse: overall 0.662 (building access) and 0.643 (expense policy), about 0.18 below runs 1 and 2 (paired 95% interval about +/- 0.06), with `exception_to_exception` and `hazard_overrides_exemption` dropping sharply and 7% to 8% of replies cut off. Final dev score 0.693 against 0.843 and 0.873. Run 3 is not used as the headline model.
+
 The paired gain over the base 4B model is about +0.52 on both domains in both runs (95% interval about +/- 0.06). Each run cost about $18 on Tinker.
 
 Known weaknesses:
