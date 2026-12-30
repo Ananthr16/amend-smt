@@ -97,11 +97,14 @@ class Grader:
 
 # ------------------------------------------------------------------ backends (real Tinker, or a fake for tests)
 class RealBackend:
-    def __init__(self, rank, model_path=None):
+    def __init__(self, rank, model_path=None, base_model=None):
         import tinker
         from tml_renderers import chat, renderers
         from tml_renderers.tinker import token_spans_to_tinker_model_input
         self.tinker, self.chat, self.to_input = tinker, chat, token_spans_to_tinker_model_input
+        self.base_model = base_model or MODEL
+        if not self.base_model.startswith("Qwen/Qwen3.5-"):
+            sys.exit("Only Qwen3.5 models are supported here (same chat format as the trained model).")
         self.renderer = renderers.Qwen35.disable_thinking()
         self.service = tinker.ServiceClient()
         self.rank, self.model_path = rank, model_path
@@ -118,7 +121,7 @@ class RealBackend:
         elif self.model_path:
             self.sampler = await self.service.create_sampling_client(model_path=self.model_path)
         else:
-            self.sampler = await self.service.create_sampling_client(base_model=MODEL)
+            self.sampler = await self.service.create_sampling_client(base_model=self.base_model)
 
     def prompt(self, text):
         msgs = self.chat.OpenAIMessage.from_openai_chat_dicts([{"role": "user", "content": text}])
@@ -442,14 +445,18 @@ async def eval_cmd(a):
             FAKE_TRUTH[r["id"]] = ("<rules>\n" + "\n".join(r["new"]) + "\n</rules>", "<rules>\n" + "\n".join(r["old"]) + "\n</rules>")
     else:
         load_key()
-        be = RealBackend(a.rank, model_path=a.model_path)
+        be = RealBackend(a.rank, model_path=a.model_path, base_model=a.base_model)
+    if a.limit:
+        ids = ids[:a.limit]
     await be.start(False)
     r = await evaluate(be, grader, ids, a.k, a.temperature, a.max_tokens, {})
-    c = r["prompt_tokens"] * PRICE["prefill"] / 1e6 + r["tokens"] * PRICE["sample"] / 1e6
+    pf = a.price_prefill if a.price_prefill is not None else PRICE["prefill"]
+    sm = a.price_sample if a.price_sample is not None else PRICE["sample"]
+    c = r["prompt_tokens"] * pf / 1e6 + r["tokens"] * sm / 1e6
     kinds = {}
     for t, v in r["per_task"].items():
         kinds.setdefault(grader.meta[t]["kind"], []).append(v)
-    out = {"file": a.file, "model": a.model_path or MODEL, "k": a.k, "temperature": a.temperature,
+    out = {"file": a.file, "model": a.model_path or a.base_model or MODEL, "k": a.k, "temperature": a.temperature,
            "mean": r["mean"], "ci95": r["ci95"], "n_tasks": r["n_tasks"], "truncated": r["truncated"],
            "est_cost": c, "by_kind": {k: mean(v) for k, v in sorted(kinds.items())}, "per_task": r["per_task"]}
     json.dump(out, open(os.path.join(run_dir, "eval.json"), "w"), indent=1)
@@ -499,6 +506,10 @@ def main():
     e.add_argument("--seed", type=int, default=1)
     e.add_argument("--grader-workers", type=int, default=4)
     e.add_argument("--save-replies", action="store_true", help="also write every reply to replies.jsonl.gz (for failure analysis)")
+    e.add_argument("--base-model", default=None, help="another Qwen3.5 model to evaluate untrained, e.g. Qwen/Qwen3.5-27B")
+    e.add_argument("--limit", type=int, default=0, help="only the first N tasks (a cheap trial run)")
+    e.add_argument("--price-prefill", type=float, default=None, help="dollars per million prompt tokens, for the cost estimate")
+    e.add_argument("--price-sample", type=float, default=None, help="dollars per million sampled tokens, for the cost estimate")
     e.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     asyncio.run(train(a) if a.cmd == "train" else eval_cmd(a))

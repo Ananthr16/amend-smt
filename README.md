@@ -31,7 +31,16 @@ Qwen3.5-4B, LoRA rank 32, trained with GRPO on Tinker for 100 steps per run. Tra
 | Building access | 0.315 (+/- 0.062) | **0.844** (+/- 0.049) | **0.847** (+/- 0.046) |
 | Expense policy | 0.297 (+/- 0.059) | **0.819** (+/- 0.052) | **0.818** (+/- 0.048) |
 
-The paired gain over the base model is about +0.52 on both domains in both runs (95% interval about +/- 0.06). Each run cost about $18 on Tinker.
+Larger untrained models from the same family, on the same tasks and settings (thinking off for all models):
+
+| Held-out domain | Qwen3.5-9B | Qwen3.5-397B-A17B | Trained 4B (run 1 / run 2) |
+|---|---|---|---|
+| Building access | 0.395 (+/- 0.066) | 0.700 (+/- 0.069) | 0.844 / 0.847 |
+| Expense policy | 0.334 (+/- 0.063) | 0.661 (+/- 0.072) | 0.819 / 0.818 |
+
+The trained 4B model beats the untrained 397B model by about +0.14 to +0.16 (paired 95% interval about +/- 0.07). The 397B model does better than our runs on `replace_exception` tasks (0.40 against 0.06 and 0.24 on building access). Models were run with thinking off, so larger models with thinking on may score higher. No frontier API model was tested.
+
+The paired gain over the base 4B model is about +0.52 on both domains in both runs (95% interval about +/- 0.06). Each run cost about $18 on Tinker.
 
 Known weaknesses:
 

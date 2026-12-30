@@ -121,3 +121,9 @@ Daily record of progress on AMEND-SMT. Newest entries at the bottom. Entries for
 - Committed and pushed the training code, the run logs and results for both seeds, 24 starter Harbor tasks and the manifest.
 - Published run 1's trained weights as a public LoRA adapter on Hugging Face, with a model card stating the MIT license.
 - Next: README and reproduction steps, receipts, the report, and asking how to submit.
+
+## 2026-12-30 (Wed)
+- Added a bigger-model comparison. Checked Tinker's model list and prices, then added `--base-model` and `--limit` options to the evaluation script (the first run of a larger model was a 10-task trial).
+- Ran untrained Qwen3.5-9B and Qwen3.5-397B-A17B once each on the two held-out domains (150 tasks, 8 replies, temperature 0.7, same as the 4B evals). Building access / expense policy: 9B 0.395 / 0.334; 397B 0.700 / 0.661. Trained 4B: 0.844 / 0.819 (run 1) and 0.847 / 0.818 (run 2).
+- The trained 4B model beats the 397B model by about +0.14 to +0.16 (paired 95% interval about +/- 0.07). The 397B model does better on replace_exception tasks (0.40 against 0.06 and 0.24 on building access). Thinking was off for all models. Cost about $3.
+- Committed the script change, the four result files and the README update.
